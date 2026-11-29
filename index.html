@@ -251,6 +251,8 @@ tbody tr:hover{background:color-mix(in srgb,var(--violet) 7%,transparent)}
 .wk .pending,.wk-legend .pending{background:color-mix(in srgb,var(--warn) 18%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--warn) 50%,transparent)}
 .wk .pending b,.wk-legend .pending{color:color-mix(in srgb,var(--warn) 80%,var(--ink))}
 .wk .future{opacity:.6}
+.wk .scheduled,.wk-legend .scheduled{background:color-mix(in srgb,var(--blue,var(--cyan)) 14%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--blue,var(--cyan)) 45%,transparent)}
+.wk .scheduled b,.wk-legend .scheduled{color:var(--blue,var(--cyan))}
 .wk .unknown,.wk .unchecked,.wk-legend .unknown{background:repeating-linear-gradient(135deg,var(--card) 0 6px,var(--hair) 6px 8px)}
 .wk .is-today{outline:2px solid var(--violet);outline-offset:1px}
 .wk-head{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--step--1);margin-bottom:-6px}
@@ -672,7 +674,9 @@ function dayStatus(log, d){
   if (!log) return {s: "nodata"};
   const k = dayKey(d), today = dayKey(new Date()), checked = dayKey(new Date(D.generated));
   const posts = log.by[k] || [];
-  if (posts.length) return {s: "done", posts};
+  const live = posts.filter(p => !p.scheduled), sched = posts.filter(p => p.scheduled);
+  if (live.length) return {s: "done", posts: live};
+  if (sched.length) return {s: "scheduled", posts: sched};
   if (k > today) return {s: "future"};
   if (k === today) return {s: "pending"};
   if (k >= checked) return {s: "unchecked"};
@@ -684,6 +688,7 @@ const DAY_UI = {
   missed:    {icon: "✕", label: "Missed"},
   pending:   {icon: "…", label: "Today: not posted yet"},
   future:    {icon: "·", label: "Upcoming"},
+  scheduled: {icon: "◷", label: "Scheduled"},
   unchecked: {icon: "?", label: "After the last refresh"},
   unknown:   {icon: "?", label: "Older than the fetched posts"},
   nodata:    {icon: "–", label: "No data"},
@@ -705,7 +710,7 @@ const weekLabel = (offset = WEEK) => { const w = weekDays(offset); const f = d =
   return `${offset === 0 ? "This week" : offset === -1 ? "Last week" : Math.abs(offset) + " weeks ago"} · ${f(w[0])} – ${f(w[6])}`; };
 function weekNav(rerender){
   return `<div class="wk-nav"><button class="icon-btn" data-wk="-1" aria-label="Previous week">‹</button><b>${esc(weekLabel())}</b><button class="icon-btn" data-wk="1" aria-label="Next week" ${WEEK >= 0 ? "disabled" : ""}>›</button>
-    <span class="wk-legend"><span class="d done">✓</span>posted <span class="d missed">✕</span>missed <span class="d pending">…</span>today, not yet <span class="d unknown">?</span>can't tell</span></div>`;
+    <span class="wk-legend"><span class="d done">✓</span>posted <span class="d missed">✕</span>missed <span class="d pending">…</span>today, not yet <span class="d scheduled">◷</span>scheduled <span class="d unknown">?</span>can't tell</span></div>`;
 }
 function bindWeekNav(el, rerender){
   $$("[data-wk]", el).forEach(b => b.onclick = () => { WEEK = Math.min(0, WEEK + Number(b.dataset.wk)); rerender(); });
@@ -815,7 +820,7 @@ function hookTile(){
 }
 function heatTile(){
   const posts = [];
-  live().forEach(c => { const r = chStats(c).recent || []; if (!r.length) return;
+  live().forEach(c => { const r = (chStats(c).recent || []).filter(p => !p.scheduled); if (!r.length) return;
     const sc = p => c.platform === "youtube" ? (p.views || 0) : (p.reach ?? ((p.likes || 0) + (p.comments || 0)));
     const avg = r.reduce((a, p) => a + sc(p), 0) / r.length || 1;
     r.forEach(p => p.date && posts.push({t: new Date(p.date), s: sc(p) / avg})); });
@@ -847,8 +852,8 @@ overview(el){
   const days = Object.keys(byDay).sort(); const series = days.map(d => byDay[d]);
   const delta = series.length > 1 ? series.at(-1) - series[Math.max(0, series.length - 8)] : null;
   const pc = {youtube: "var(--yt)", instagram: "var(--ig)", facebook: "var(--fb)"};
-  const recent = L.flatMap(c => (chStats(c).recent || []).map(r => ({...r, plat: c.platform, ch: c.name}))).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 14);
-  const top = L.filter(c => c.platform === "youtube").flatMap(c => (chStats(c).recent || []).map(r => ({...r, ch: c.name}))).sort((a, b) => b.views - a.views)[0];
+  const recent = L.flatMap(c => (chStats(c).recent || []).filter(r => !r.scheduled).map(r => ({...r, plat: c.platform, ch: c.name}))).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 14);
+  const top = L.filter(c => c.platform === "youtube").flatMap(c => (chStats(c).recent || []).filter(r => !r.scheduled).map(r => ({...r, ch: c.name}))).sort((a, b) => b.views - a.views)[0];
   const funnel = STAGES.map(s => ({...s, n: items.filter(i => stageOf(i.status) === s.k).length}));
   const fmax = Math.max(...funnel.map(f => f.n), 1);
   const gpuH = (CT("maya").gpu_minutes_week || 0) / 60, hasGpu = !!D.content?.maya;
