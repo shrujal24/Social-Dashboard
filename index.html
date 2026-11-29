@@ -1,0 +1,1021 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Studio Control</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237c5cff'/%3E%3Cstop offset='.5' stop-color='%23ff5fa2'/%3E%3Cstop offset='1' stop-color='%23ffb020'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M18 40l10-14 8 9 10-15' stroke='white' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* ============ tokens ============ */
+:root{
+  --bg:#ffffff; --bg-2:#f7f8fc; --card:#ffffff; --ink:#18203a; --ink-2:#4b5672; --ink-3:#8a93a8;
+  --glass:rgba(255,255,255,.92); --glass-strong:#ffffff; --glass-line:rgba(24,32,58,.07);
+  --shadow:0 10px 30px -14px rgba(40,50,110,.20); --hair:rgba(24,32,58,.08);
+  --violet:#7b5cff; --pink:#ff4f9a; --amber:#ff9f1c; --cyan:#0fb5d1; --lime:#22b866; --red:#ff4d5e; --blue:#3b82f6;
+  --yt:#ff3b3b; --ig:#e1306c; --fb:#1877f2;
+  --ok:#16a34a; --warn:#f59e0b; --bad:#ef4444;
+  --blob1:#efeaff; --blob2:#ffe9f3; --blob3:#fff3e0; --blob4:#e6fbff;
+  --r-lg:28px; --r-md:20px; --r-sm:12px;
+  --step--1:clamp(.78rem,.74rem + .2vw,.88rem);
+  --step-0:clamp(.92rem,.88rem + .22vw,1.02rem);
+  --step-1:clamp(1.1rem,1rem + .45vw,1.35rem);
+  --step-2:clamp(1.35rem,1.15rem + .9vw,1.9rem);
+  --step-3:clamp(1.8rem,1.4rem + 1.8vw,3rem);
+  --step-4:clamp(2.4rem,1.7rem + 3.2vw,4.6rem);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --bg:#0f1420; --bg-2:#141b2b; --card:#182133; --ink:#eef1f8; --ink-2:#bcc4d6; --ink-3:#8590a6;
+  --glass:rgba(24,33,51,.86); --glass-strong:#1d2740; --glass-line:rgba(255,255,255,.07);
+  --shadow:0 18px 50px -24px rgba(0,0,0,.7); --hair:rgba(255,255,255,.08);
+  --violet:#a08bff; --pink:#ff7ab6; --amber:#ffb84d; --cyan:#3fd3e6; --lime:#4ade80; --red:#ff6b7a;
+  --yt:#ff6b6b; --ig:#f06292; --fb:#5b9bff;
+  --ok:#4ade80; --warn:#fbbf24; --bad:#f87171;
+  --blob1:#2a2f6b; --blob2:#4a1d4a; --blob3:#4a3517; --blob4:#123f4d;
+  color-scheme:dark;
+}
+@property --spin{syntax:'<angle>';inherits:false;initial-value:0deg}
+
+/* ============ base ============ */
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;background:var(--bg);color:var(--ink);font:400 var(--step-0)/1.55 Inter,system-ui,sans-serif;overflow-x:hidden}
+h1,h2,h3,h4{font-family:Sora,Inter,sans-serif;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.02em}
+p{text-wrap:pretty;margin:0}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.9em}
+.muted{color:var(--ink-3)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+:focus-visible{outline:3px solid var(--violet);outline-offset:2px;border-radius:8px}
+
+/* aurora background */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(1200px 800px at 80% -10%,var(--bg-2),transparent),var(--bg)}
+.aurora i{position:absolute;width:46vmax;height:46vmax;border-radius:50%;filter:blur(110px);opacity:.5;animation:float 40s ease-in-out infinite alternate}
+.aurora i:nth-child(1){background:var(--blob1);top:-12%;left:-8%}
+.aurora i:nth-child(2){background:var(--blob2);top:30%;right:-14%;animation-delay:-8s;animation-duration:30s}
+.aurora i:nth-child(3){background:var(--blob3);bottom:-20%;left:20%;animation-delay:-14s;opacity:.35}
+.aurora i:nth-child(4){background:var(--blob4);top:10%;left:45%;width:28vmax;height:28vmax;animation-delay:-4s;opacity:.3}
+.aurora::after{content:"";position:absolute;inset:0;background-image:radial-gradient(var(--hair) 1px,transparent 1px);background-size:22px 22px;mask-image:linear-gradient(to bottom,#000,transparent 70%)}
+@keyframes float{to{transform:translate(8vmax,6vmax) scale(1.15) rotate(25deg)}}
+@media (prefers-reduced-motion:reduce){.aurora i{animation:none}*{transition:none!important;animation:none!important}}
+
+/* glass */
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid var(--glass-line);box-shadow:var(--shadow),inset 0 1px 0 rgba(255,255,255,.35);border-radius:var(--r-lg)}
+
+/* ============ login ============ */
+#login{min-height:100dvh;display:grid;place-items:center;padding:24px 16px}
+.login-card{width:min(440px,100%);padding:clamp(24px,5vw,40px);position:relative;isolation:isolate}
+.login-card::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;z-index:-1;
+  background:conic-gradient(from var(--spin),var(--violet),var(--cyan),var(--violet));opacity:.7;
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 14s linear infinite}
+@keyframes spin{to{--spin:360deg}}
+.logo{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:linear-gradient(135deg,var(--violet),var(--cyan));box-shadow:0 8px 24px -10px var(--violet)}
+.login-card h1{font-size:var(--step-3);margin:18px 0 6px}
+.grad-text{background:linear-gradient(90deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.field{display:grid;gap:6px;margin-top:16px}
+.field label{font-size:var(--step--1);font-weight:600;color:var(--ink-2)}
+.field input{width:100%;padding:14px 16px;border-radius:14px;border:1px solid var(--hair);background:var(--glass-strong);outline:none;transition:border-color .2s,box-shadow .2s}
+.field input:focus{border-color:var(--violet);box-shadow:0 0 0 4px color-mix(in srgb,var(--violet) 22%,transparent)}
+.pw-wrap{position:relative}.pw-wrap button{position:absolute;right:8px;top:50%;translate:0 -50%;border:0;background:none;cursor:pointer;padding:6px;color:var(--ink-3)}
+.btn{border:0;cursor:pointer;border-radius:14px;padding:12px 18px;font-weight:600;transition:transform .15s,box-shadow .2s,background .2s}
+.btn:active{transform:scale(.97)}
+.btn-primary{width:100%;margin-top:22px;padding:15px;color:var(--bg);background:linear-gradient(100deg,var(--violet),color-mix(in srgb,var(--violet) 55%,var(--cyan)));box-shadow:0 10px 26px -14px var(--violet)}
+.btn-primary:disabled{opacity:.7;cursor:progress}
+.btn-ghost{background:var(--glass-strong);border:1px solid var(--hair)}
+.btn-ghost:hover{background:color-mix(in srgb,var(--violet) 12%,var(--glass-strong))}
+.err{color:var(--bad);font-size:var(--step--1);min-height:1.4em;margin-top:10px}
+.shake{animation:shake .4s}@keyframes shake{25%{translate:-8px}50%{translate:8px}75%{translate:-4px}}
+.lock-note{display:flex;gap:8px;align-items:flex-start;margin-top:18px;font-size:var(--step--1);color:var(--ink-3)}
+
+/* ============ app shell ============ */
+#app{display:grid;grid-template-columns:248px 1fr;min-height:100dvh}
+#app[hidden],#login[hidden]{display:none}
+.side{position:sticky;top:0;height:100dvh;padding:20px 14px;display:flex;flex-direction:column;gap:6px;border-radius:0 var(--r-lg) var(--r-lg) 0;border-left:0}
+.brand{display:flex;align-items:center;gap:12px;padding:6px 10px 18px}
+.brand .logo{width:42px;height:42px;border-radius:14px}
+.brand b{font-family:Sora;font-size:1.05rem;display:block}
+.nav{display:flex;flex-direction:column;gap:4px}
+.nav button{all:unset;cursor:pointer;display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:14px;font-weight:500;color:var(--ink-2);transition:background .2s,color .2s}
+.nav button:hover{background:color-mix(in srgb,var(--violet) 10%,transparent);color:var(--ink)}
+.nav button[aria-current="true"]{background:color-mix(in srgb,var(--violet) 16%,transparent);color:var(--ink);box-shadow:inset 0 0 0 1px var(--glass-line)}
+.nav svg{width:20px;height:20px;flex:none}
+.nav .count{margin-left:auto;font-size:.75rem;padding:1px 8px;border-radius:99px;background:var(--glass-strong)}
+.side-foot{margin-top:auto;display:grid;gap:8px;font-size:var(--step--1)}
+main{padding:clamp(16px,2.6vw,36px);min-width:0}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;justify-content:space-between;margin-bottom:clamp(18px,2.5vw,30px)}
+.top h2{font-size:var(--step-3)}
+.top .sub{color:var(--ink-3);margin-top:6px}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.search{display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:14px;min-width:min(260px,100%)}
+.search input{border:0;background:none;outline:none;width:100%}
+.icon-btn{width:42px;height:42px;display:grid;place-items:center;border-radius:14px;cursor:pointer;border:1px solid var(--glass-line);background:var(--glass)}
+.icon-btn svg{width:20px;height:20px}
+.stale{display:inline-flex;gap:6px;align-items:center;padding:4px 10px;border-radius:99px;font-size:.78rem;font-weight:600}
+.view{display:none}.view.on{display:block;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* ============ bento ============ */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-auto-rows:minmax(130px,auto);gap:clamp(12px,1.4vw,18px)}
+.tile{padding:clamp(16px,1.8vw,24px);position:relative;overflow:hidden;container-type:inline-size;display:flex;flex-direction:column;gap:10px;min-width:0}
+.tile h3{font-size:var(--step-0);font-weight:600;color:var(--ink-2);display:flex;align-items:center;gap:8px}
+.tile h3 .dot{width:9px;height:9px;border-radius:50%}
+.big{font-family:Sora;font-weight:800;font-size:var(--step-4);line-height:1;letter-spacing:-.04em}
+.mid{font-family:Sora;font-weight:700;font-size:var(--step-3);line-height:1;letter-spacing:-.03em}
+.s12{grid-column:span 12}.s8{grid-column:span 8}.s6{grid-column:span 6}.s5{grid-column:span 5}.s4{grid-column:span 4}.s3{grid-column:span 3}.s7{grid-column:span 7}
+.r2{grid-row:span 2}
+.hero{background:linear-gradient(140deg,color-mix(in srgb,var(--violet) 26%,var(--glass)),color-mix(in srgb,var(--cyan) 16%,var(--glass)));color:var(--ink)}
+.hero h3,.hero .muted{color:var(--ink-2)}
+.hero::after{content:"";position:absolute;width:340px;height:340px;right:-90px;bottom:-140px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--cyan) 18%,transparent),transparent 65%)}
+.tile.accent-cyan{background:linear-gradient(160deg,color-mix(in srgb,var(--cyan) 10%,var(--glass)),var(--glass))}
+.tile.accent-amber{background:linear-gradient(160deg,color-mix(in srgb,var(--amber) 10%,var(--glass)),var(--glass))}
+.tile.accent-lime{background:linear-gradient(160deg,color-mix(in srgb,var(--lime) 10%,var(--glass)),var(--glass))}
+.tile.accent-pink{background:linear-gradient(160deg,color-mix(in srgb,var(--pink) 10%,var(--glass)),var(--glass))}
+.delta{display:inline-flex;align-items:center;gap:4px;font-weight:600;font-size:var(--step--1);padding:3px 9px;border-radius:99px;background:var(--glass-strong)}
+.platbar{display:flex;height:12px;border-radius:99px;overflow:hidden;gap:3px;margin-top:auto}
+.platbar span{display:block;height:100%;border-radius:99px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:var(--step--1)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.alert{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:var(--glass-strong);font-size:var(--step--1)}
+.alert b{display:block;font-size:var(--step-0)}
+.alert .sev{width:8px;align-self:stretch;border-radius:8px;flex:none}
+.scroller{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:thin}
+.thumb{flex:0 0 clamp(170px,22cqi,230px);scroll-snap-align:start;text-decoration:none;border-radius:16px;overflow:hidden;background:var(--glass-strong);border:1px solid var(--hair);transition:transform .2s}
+.thumb:hover{transform:translateY(-3px)}
+.thumb .img{aspect-ratio:16/9;background:var(--hair);background-size:cover;background-position:center;position:relative}
+.thumb .img.v{aspect-ratio:4/5}
+.thumb .badge{position:absolute;left:8px;top:8px}
+.thumb p{padding:8px 10px 2px;font-size:var(--step--1);font-weight:600;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.thumb small{display:block;padding:0 10px 10px;color:var(--ink-3);font-size:.75rem}
+.health{display:grid;gap:8px}
+.health div{display:flex;align-items:center;gap:10px;font-size:var(--step--1)}
+.pulse{width:10px;height:10px;border-radius:50%;flex:none;box-shadow:0 0 0 0 currentColor;animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px transparent}}
+.funnel{display:grid;gap:8px}
+.funnel .row{display:grid;grid-template-columns:90px 1fr 34px;align-items:center;gap:10px;font-size:var(--step--1)}
+.funnel .bar{height:14px;border-radius:99px;background:var(--hair);overflow:hidden}
+.funnel .bar span{display:block;height:100%;border-radius:99px}
+
+/* chips & badges */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{border:1px solid var(--glass-line);background:var(--glass);backdrop-filter:blur(12px);padding:7px 14px;border-radius:99px;cursor:pointer;font-size:var(--step--1);font-weight:500}
+.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--violet) 22%,var(--glass-strong));color:var(--ink);border-color:color-mix(in srgb,var(--violet) 45%,transparent)}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:.72rem;font-weight:700;letter-spacing:.02em;padding:3px 9px;border-radius:99px;text-transform:uppercase;white-space:nowrap}
+.b-yt{background:color-mix(in srgb,var(--yt) 18%,transparent);color:var(--yt)}.b-ig{background:color-mix(in srgb,var(--ig) 18%,transparent);color:var(--ig)}.b-fb{background:color-mix(in srgb,var(--fb) 18%,transparent);color:var(--fb)}
+.b-live{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.b-setup{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.b-planned{background:color-mix(in srgb,var(--violet) 20%,transparent);color:var(--violet)}
+.b-archived{background:var(--hair);color:var(--ink-3)}
+.b-soft{background:var(--glass-strong);color:var(--ink-2);border:1px solid var(--hair)}
+
+/* channel cards */
+.grid-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:clamp(12px,1.4vw,18px)}
+.ch{padding:20px;display:flex;flex-direction:column;gap:14px;position:relative;overflow:hidden}
+.ch::before{content:"";position:absolute;inset:0 0 auto 0;height:3px;background:var(--acc);opacity:.75}
+.ch-head{display:flex;gap:12px;align-items:center}
+.avatar{width:48px;height:48px;border-radius:15px;flex:none;display:grid;place-items:center;font-family:Sora;font-weight:800;color:var(--acc);background:color-mix(in srgb,var(--acc) 18%,var(--glass-strong));background-size:cover;background-position:center}
+.ch-head h4{font-size:var(--step-1)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stats div{padding:10px;border-radius:14px;background:var(--glass-strong)}
+.stats b{display:block;font-family:Sora;font-size:var(--step-1)}
+.stats small{color:var(--ink-3);font-size:.72rem}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:var(--step--1)}
+.kv dt{color:var(--ink-3)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.secret{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}
+.secret button{border:0;background:var(--glass-strong);border-radius:8px;padding:2px 8px;cursor:pointer;font-size:.75rem}
+.missing{color:var(--warn);font-weight:600}
+
+/* kanban */
+.kanban{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{padding:14px;border-radius:var(--r-md);min-height:200px}
+.col h4{font-size:var(--step-0);display:flex;justify-content:space-between;margin-bottom:12px}
+.card{padding:12px;border-radius:14px;background:var(--glass-strong);border:1px solid var(--hair);margin-bottom:10px;font-size:var(--step--1);border-left:4px solid var(--acc)}
+.card b{display:block;font-size:var(--step-0);line-height:1.3;margin-bottom:6px}
+.card .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;color:var(--ink-3)}
+.card a{color:var(--violet);font-weight:600}
+
+/* workflows */
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;counter-reset:s}
+.flow span{counter-increment:s;padding:7px 12px;border-radius:12px;background:var(--glass-strong);border:1px solid var(--hair);font-size:var(--step--1);position:relative}
+.flow span::before{content:counter(s);display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;margin-right:7px;font-size:.7rem;font-weight:700;color:var(--bg);background:var(--acc)}
+.flow span:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:10px;height:2px;background:var(--acc)}
+
+/* table */
+.table-wrap{overflow-x:auto;border-radius:var(--r-md)}
+table{width:100%;border-collapse:collapse;font-size:var(--step--1);min-width:720px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--hair);vertical-align:top}
+th{font-family:Sora;font-weight:600;color:var(--ink-3);font-size:.76rem;text-transform:uppercase;letter-spacing:.06em;position:sticky;top:0;background:var(--glass-strong);backdrop-filter:blur(10px)}
+tbody tr:hover{background:color-mix(in srgb,var(--violet) 7%,transparent)}
+
+/* plan */
+.wave{margin-bottom:28px}
+.wave-head{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:baseline;margin-bottom:14px}
+.wave-head h3{font-size:var(--step-2)}
+.wave-num{font-family:Sora;font-weight:800;font-size:var(--step-3);background:linear-gradient(135deg,var(--violet),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill-list{display:flex;flex-wrap:wrap;gap:6px}
+.pill-list span{font-size:.75rem;padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--acc) 16%,transparent);color:var(--ink-2)}
+.cap{display:grid;gap:10px}
+.cap .row{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center;font-size:var(--step--1)}
+.cap .bar{height:18px;border-radius:99px;background:var(--hair);overflow:hidden;position:relative}
+.cap .bar span{display:block;height:100%;border-radius:99px}
+
+/* calendar */
+.week{display:grid;grid-template-columns:repeat(7,minmax(130px,1fr));gap:10px;overflow-x:auto}
+.day{padding:12px;border-radius:var(--r-md);min-height:180px}
+.day h4{font-size:var(--step-0);margin-bottom:10px;display:flex;justify-content:space-between}
+.day.today{box-shadow:var(--shadow),inset 0 0 0 2px var(--violet)}
+.slot{font-size:.78rem;padding:7px 9px;border-radius:10px;margin-bottom:6px;background:color-mix(in srgb,var(--acc) 18%,var(--glass-strong));border-left:3px solid var(--acc)}
+.slot b{display:block;font-size:.8rem}
+
+/* ideas */
+.idea{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--glass-strong);margin-bottom:8px;cursor:pointer}
+.idea input{width:20px;height:20px;accent-color:var(--violet);margin-top:2px;flex:none}
+.idea:has(input:checked) span{text-decoration:line-through;color:var(--ink-3)}
+/* weekly posting calendar */
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.wk .d,.wk-legend .d{border-radius:11px;padding:5px 2px;text-align:center;font-size:.68rem;line-height:1.2;background:var(--card);
+  box-shadow:inset 0 0 0 1px var(--hair);color:var(--ink-3);display:grid;justify-items:center;cursor:default}
+.wk .d b{font-size:1.05rem;line-height:1.35;color:var(--ink-3)}
+.wk.wk-lg .d{padding:8px 2px;font-size:.75rem}.wk.wk-lg .d b{font-size:1.3rem}
+.wk .d sup{font-size:.6em;font-weight:700;margin-left:1px}
+.wk .done,.wk-legend .done{background:color-mix(in srgb,var(--ok) 20%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,transparent)}
+.wk .done b,.wk-legend .done{color:var(--ok)}
+.wk .missed,.wk-legend .missed{background:color-mix(in srgb,var(--bad) 16%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--bad) 50%,transparent)}
+.wk .missed b,.wk-legend .missed{color:var(--bad)}
+.wk .pending,.wk-legend .pending{background:color-mix(in srgb,var(--warn) 18%,var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--warn) 50%,transparent)}
+.wk .pending b,.wk-legend .pending{color:color-mix(in srgb,var(--warn) 80%,var(--ink))}
+.wk .future{opacity:.6}
+.wk .unknown,.wk .unchecked,.wk-legend .unknown{background:repeating-linear-gradient(135deg,var(--card) 0 6px,var(--hair) 6px 8px)}
+.wk .is-today{outline:2px solid var(--violet);outline-offset:1px}
+.wk-head{display:flex;justify-content:space-between;align-items:baseline;font-size:var(--step--1);margin-bottom:-6px}
+.wk-head .good,.sched .good{color:var(--ok);font-weight:600}.wk-head .bad,.sched .bad{color:var(--bad);font-weight:600}
+.wk-none{font-size:.8rem}
+.wk-nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:4px 0 6px}
+.wk-nav .icon-btn{width:34px;height:34px;font-size:1.2rem;font-weight:700}
+.wk-nav .icon-btn:disabled{opacity:.35;cursor:default}
+.wk-legend{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;font-size:.75rem;color:var(--ink-3)}
+.wk-legend .d{display:inline-grid;width:22px;height:22px;place-items:center;padding:0;font-weight:700;font-size:.8rem;margin-left:6px}
+.sched{display:grid;gap:10px}
+.sched-row{display:grid;grid-template-columns:minmax(170px,240px) 1fr;gap:14px;align-items:center;padding:10px 12px;border-radius:16px;
+  background:color-mix(in srgb,var(--acc) 7%,var(--card));box-shadow:inset 3px 0 0 var(--acc)}
+.sched-name{display:grid;gap:3px;justify-items:start;min-width:0}
+.sched-name b{font-size:var(--step-0);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.sched-name small{font-size:.75rem}
+@media (max-width:700px){.sched-row{grid-template-columns:1fr}.wk-legend{margin-left:0}}
+
+/* analytics */
+.ypp{display:grid;gap:14px}
+.ypp .row{display:grid;gap:6px}
+.ypp .top{display:flex;justify-content:space-between;gap:10px;margin:0;font-size:var(--step--1)}
+.ypp .bar{height:14px;border-radius:99px;background:var(--hair);overflow:hidden}
+.ypp .bar span{display:block;height:100%;border-radius:99px;background:var(--violet)}
+.ret{display:flex;align-items:center;gap:8px;min-width:120px}
+.ret i{flex:1;height:8px;border-radius:99px;background:var(--hair);overflow:hidden;display:block}
+.ret i b{display:block;height:100%;border-radius:99px}
+.mini-thumb{width:96px;aspect-ratio:16/9;border-radius:10px;background:var(--hair) center/cover;flex:none}
+.mini-thumb.v{width:54px;aspect-ratio:4/5}
+.vid{display:flex;gap:12px;align-items:center;min-width:240px}
+.vid a{font-weight:600;text-decoration:none}
+.hbars{display:grid;gap:8px}
+.hbars .row{display:grid;grid-template-columns:minmax(90px,140px) 1fr 54px;gap:10px;align-items:center;font-size:var(--step--1)}
+.hbars .bar{height:12px;border-radius:99px;background:var(--hair);overflow:hidden}
+.hbars .bar span{display:block;height:100%;border-radius:99px}
+.heat{display:grid;grid-template-columns:44px repeat(6,minmax(0,1fr));gap:4px;font-size:.72rem}
+.heat div{border-radius:8px;min-height:30px;display:grid;place-items:center}
+.heat .cell{background:var(--hair);font-weight:700;color:var(--bg)}
+.connect{border:1px dashed color-mix(in srgb,var(--violet) 50%,transparent)}
+.connect code{display:block;margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--glass-strong);overflow-x:auto;white-space:nowrap}
+.na{color:var(--ink-3);font-size:.8em}
+.mid .na{font:600 clamp(.95rem,.9rem + .3vw,1.1rem)/1.3 Inter,sans-serif;letter-spacing:0;display:block;padding-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;translate:-50% 0;padding:10px 18px;border-radius:14px;z-index:50;font-weight:600;opacity:0;transition:opacity .2s,translate .2s;pointer-events:none}
+.toast.on{opacity:1;translate:-50% -6px}
+.empty{padding:30px;text-align:center;color:var(--ink-3)}
+
+/* responsive */
+@media (max-width:1180px){.s3{grid-column:span 6}.s4,.s5{grid-column:span 6}.s7,.s8{grid-column:span 12}}
+@media (max-width:860px){
+  #app{grid-template-columns:1fr}
+  .side{position:fixed;inset:auto 10px 10px 10px;height:auto;z-index:20;flex-direction:row;padding:6px;border-radius:22px;border-left:1px solid var(--glass-line)}
+  .brand,.side-foot{display:none}
+  .nav{flex-direction:row;overflow-x:auto;width:100%;scrollbar-width:none}
+  .nav button{flex-direction:column;gap:3px;padding:8px 10px;font-size:.68rem;flex:1 0 auto}
+  .nav .count{display:none}
+  main{padding:16px 16px 100px}
+  .bento{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .s4,.s5,.s6,.s7,.s8,.s12{grid-column:span 6}.s3{grid-column:span 3}.r2{grid-row:auto}
+  .cap .row{grid-template-columns:110px 1fr 60px}
+}
+@media (max-width:520px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.search{min-width:0;flex:1}}
+
+/* ============ bright cards on a white page ============ */
+:root:not([data-theme="dark"]) .aurora{background:var(--bg)}
+:root:not([data-theme="dark"]) .aurora i{display:none}
+:root:not([data-theme="dark"]) .aurora::after{opacity:.6}
+.glass{background:var(--glass);border-color:var(--glass-line)}
+.side{background:var(--card)}
+.search,.icon-btn,.chip{background:var(--card);border-color:var(--hair)}
+.tile,.tile.accent-cyan,.tile.accent-amber,.tile.accent-lime,.tile.accent-pink{
+  --tint:var(--violet);
+  background:linear-gradient(150deg,color-mix(in srgb,var(--tint) 17%,var(--card)),color-mix(in srgb,var(--tint) 5%,var(--card)) 75%);
+  border-color:color-mix(in srgb,var(--tint) 24%,transparent)}
+.bento>.tile:nth-child(6n+2){--tint:var(--cyan)}
+.bento>.tile:nth-child(6n+3){--tint:var(--pink)}
+.bento>.tile:nth-child(6n+4){--tint:var(--amber)}
+.bento>.tile:nth-child(6n+5){--tint:var(--lime)}
+.bento>.tile:nth-child(6n+6){--tint:var(--blue,var(--cyan))}
+.tile.accent-cyan{--tint:var(--cyan)}.tile.accent-amber{--tint:var(--amber)}.tile.accent-lime{--tint:var(--lime)}.tile.accent-pink{--tint:var(--pink)}
+.tile h3 .dot{background:var(--tint)!important}
+.tile .mid{color:color-mix(in srgb,var(--tint) 78%,var(--ink))}
+.hero,.hero.tile{background:linear-gradient(135deg,var(--violet),var(--pink) 65%,var(--amber));color:#fff;border-color:transparent;box-shadow:0 18px 40px -18px var(--pink)}
+.hero h3,.hero .muted,.hero small,.hero .legend{color:rgba(255,255,255,.9)}
+.hero .big,.hero .mid,.hero b{color:#fff}
+.hero::after{background:radial-gradient(circle,rgba(255,255,255,.32),transparent 65%)}
+.hero .delta{background:rgba(255,255,255,.24);color:#fff}
+.hero .ypp .bar,.hero .platbar{background:rgba(255,255,255,.28)}
+.hero .ypp .bar span{background:#fff}
+.hero .legend i{box-shadow:0 0 0 1.5px rgba(255,255,255,.8)}
+.ch{background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 16%,var(--card)),color-mix(in srgb,var(--acc) 4%,var(--card)) 70%);border-color:color-mix(in srgb,var(--acc) 26%,transparent)}
+.ch::before{height:5px;opacity:1}
+.avatar{color:#fff;background:linear-gradient(135deg,var(--acc),color-mix(in srgb,var(--acc) 50%,var(--pink)));background-size:cover;background-position:center;box-shadow:0 8px 18px -10px var(--acc)}
+.stats div{background:var(--card);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--acc,var(--violet)) 16%,transparent)}
+.stats b{color:color-mix(in srgb,var(--acc,var(--violet)) 80%,var(--ink))}
+.b-yt{background:var(--yt);color:#fff}
+.b-ig{background:linear-gradient(45deg,#f9a03f,var(--ig) 55%,#9b3bc4);color:#fff}
+.b-fb{background:var(--fb);color:#fff}
+.b-live{background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok)}
+.b-setup{background:color-mix(in srgb,var(--warn) 22%,var(--card));color:color-mix(in srgb,var(--warn) 75%,var(--ink))}
+.b-planned{background:color-mix(in srgb,var(--violet) 18%,var(--card));color:var(--violet)}
+.chip[aria-pressed="true"]{background:linear-gradient(100deg,var(--violet),var(--pink));color:#fff;border-color:transparent;box-shadow:0 8px 18px -10px var(--pink)}
+.nav button[aria-current="true"]{background:linear-gradient(100deg,color-mix(in srgb,var(--violet) 16%,var(--card)),color-mix(in srgb,var(--pink) 12%,var(--card)));color:var(--violet);box-shadow:none}
+.btn-primary{color:#fff;background:linear-gradient(100deg,var(--violet),var(--pink));box-shadow:0 12px 26px -12px var(--pink)}
+.logo{background:linear-gradient(135deg,var(--violet),var(--pink) 60%,var(--amber));box-shadow:0 10px 24px -10px var(--pink)}
+.grad-text,.wave-num{background:linear-gradient(90deg,var(--violet),var(--pink),var(--amber));-webkit-background-clip:text;background-clip:text;color:transparent}
+.login-card::before{background:conic-gradient(from var(--spin),var(--violet),var(--pink),var(--amber),var(--cyan),var(--violet));opacity:1;animation-duration:9s}
+.login-card{background:var(--card)}
+.alert,.idea,.card{background:var(--card)}
+.thumb{background:var(--card)}
+.thumb .img{background-color:color-mix(in srgb,var(--violet) 25%,var(--card))}
+.col{--tint:var(--cyan);background:linear-gradient(170deg,color-mix(in srgb,var(--tint) 14%,var(--card)),var(--card) 60%);border-color:color-mix(in srgb,var(--tint) 24%,transparent)}
+.kanban .col:nth-child(2){--tint:var(--amber)}.kanban .col:nth-child(3){--tint:var(--pink)}.kanban .col:nth-child(4){--tint:var(--lime)}.kanban .col:nth-child(5){--tint:var(--ink-3)}
+.day{--tint:var(--violet);background:linear-gradient(170deg,color-mix(in srgb,var(--tint) 14%,var(--card)),var(--card) 65%);border-color:color-mix(in srgb,var(--tint) 22%,transparent)}
+.week .day:nth-child(2){--tint:var(--cyan)}.week .day:nth-child(3){--tint:var(--pink)}.week .day:nth-child(4){--tint:var(--amber)}.week .day:nth-child(5){--tint:var(--lime)}.week .day:nth-child(6){--tint:var(--blue,var(--cyan))}.week .day:nth-child(7){--tint:var(--red)}
+.day.today{box-shadow:var(--shadow),inset 0 0 0 2px var(--pink)}
+.flow span::before,.heat .cell{color:#fff}
+.table-wrap.glass{background:var(--card)}
+th{background:color-mix(in srgb,var(--violet) 8%,var(--card))}
+</style>
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<!-- ================= LOGIN ================= -->
+<section id="login">
+  <form class="glass login-card" id="loginForm" autocomplete="on">
+    <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-7 4 4.5 7-8.5"/><path d="M15 5h5v5"/></svg></div>
+    <h1>Studio <span class="grad-text">Control</span></h1>
+    <p class="muted">Every channel, page and pipeline in one place.</p>
+    <div class="field"><label for="u">Master username</label><input id="u" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></div>
+    <div class="field"><label for="p">Master password</label>
+      <div class="pw-wrap"><input id="p" name="password" type="password" autocomplete="current-password" required>
+        <button type="button" id="peek" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+    </div>
+    <button class="btn btn-primary" id="unlockBtn">Unlock dashboard</button>
+    <div class="err" id="err" role="alert"></div>
+    <div class="lock-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+      <span>Data is AES-256 encrypted. Your password never leaves this device; it is used to unlock the data in your browser.</span></div>
+  </form>
+</section>
+
+<!-- ================= APP ================= -->
+<div id="app" hidden>
+  <aside class="side glass">
+    <div class="brand"><div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-7 4 4.5 7-8.5"/></svg></div><div><b>Studio Control</b><small class="muted" id="ownerName"></small></div></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot glass" style="padding:12px;border-radius:16px">
+      <span class="muted">Auto-locks after 15 min idle</span>
+      <button class="btn btn-ghost" id="lockBtn2">Lock now</button>
+    </div>
+  </aside>
+  <main>
+    <header class="top">
+      <div><h2 id="viewTitle">Overview</h2><p class="sub" id="viewSub"></p></div>
+      <div class="tools">
+        <label class="search glass"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span class="sr">Search</span><input id="q" placeholder="Search channels, content, emails…  /" autocomplete="off"></label>
+        <button class="icon-btn" id="themeBtn" title="Switch theme" aria-label="Switch theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg></button>
+        <button class="icon-btn" id="lockBtn" title="Lock" aria-label="Lock dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></button>
+      </div>
+    </header>
+    <section class="view" data-view="overview"></section>
+    <section class="view" data-view="analytics"></section>
+    <section class="view" data-view="channels"></section>
+    <section class="view" data-view="content"></section>
+    <section class="view" data-view="workflows"></section>
+    <section class="view" data-view="accounts"></section>
+    <section class="view" data-view="plan"></section>
+    <section class="view" data-view="calendar"></section>
+    <section class="view" data-view="ideas"></section>
+  </main>
+</div>
+<div class="toast glass" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= helpers ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl = u => (typeof u === "string" && /^https:\/\//i.test(u)) ? esc(u) : "#";
+const nf = new Intl.NumberFormat("en-IN", {notation: "compact", maximumFractionDigits: 1});
+const num = n => (n === null || n === undefined || n === "") ? "—" : nf.format(n);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ago = iso => { if (!iso) return "never"; const m = (Date.now() - new Date(iso)) / 6e4;
+  if (m < 1) return "just now"; if (m < 60) return Math.round(m) + " min ago"; if (m < 1440) return Math.round(m / 60) + " h ago"; return Math.round(m / 1440) + " d ago"; };
+const fmtDate = iso => iso ? new Date(iso).toLocaleDateString("en-IN", {day: "numeric", month: "short"}) : "";
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 1800); }
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+                set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+
+const PLAT = {
+  youtube:   {label: "YouTube",   cls: "b-yt", acc: "var(--yt)"},
+  instagram: {label: "Instagram", cls: "b-ig", acc: "var(--ig)"},
+  facebook:  {label: "Facebook",  cls: "b-fb", acc: "var(--fb)"},
+};
+const STAGES = [
+  {k: "script", label: "Ideas & scripts", c: "var(--cyan)"},
+  {k: "production", label: "In production", c: "var(--amber)"},
+  {k: "review", label: "Awaiting review", c: "var(--pink)"},
+  {k: "live", label: "Published", c: "var(--ok)"},
+  {k: "dropped", label: "Skipped", c: "var(--ink-3)"},
+];
+function stageOf(s){ s = String(s || "").toLowerCase();
+  if (["posted","published","live","scheduled"].includes(s)) return "live";
+  if (["review","ready","preview"].includes(s)) return "review";
+  if (["skipped","rejected","redone","failed"].includes(s)) return "dropped";
+  if (["idea","topic","outline","research","script","new","pending"].includes(s)) return "script";
+  return "production"; }
+
+const ICON = {
+  overview: '<path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/>',
+  analytics: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  channels: '<path d="M4 6h16v12H4z"/><path d="M10 9l5 3-5 3z"/>',
+  content: '<path d="M4 4h6v16H4zM14 4h6v10h-6z"/>',
+  workflows: '<circle cx="6" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 6h5a4 4 0 014 4v5"/>',
+  accounts: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  plan: '<path d="M12 2l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+  calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  ideas: '<path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/>',
+};
+const VIEWS = [
+  ["overview", "Overview", "Your whole studio at a glance"],
+  ["analytics", "Analytics", "Watch time, retention, reach, and what actually works"],
+  ["channels", "Channels", "Every YouTube channel, Instagram account and Facebook Page"],
+  ["content", "Content", "Every reel, post and video moving through the pipelines"],
+  ["workflows", "Workflows", "How each project's automation runs"],
+  ["accounts", "Accounts", "Which login and email sits behind every channel"],
+  ["plan", "Growth plan", "The 9 new channels, launched in waves"],
+  ["calendar", "Calendar", "Posting slots for the week"],
+  ["ideas", "Roadmap", "Next features and open items"],
+];
+
+/* ================= crypto ================= */
+async function decrypt(blob, user, pass){
+  const enc = new TextEncoder();
+  const base = await crypto.subtle.importKey("raw", enc.encode(user.trim().toLowerCase() + ":" + pass), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt: b64(blob.salt), iterations: blob.iter},
+    base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(blob.iv)}, key, b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+/* Load an encrypted data file. Over http(s) it is fetched; when index.html is opened by
+   double-click (file://) browsers block fetch, so the same data is loaded from its .js twin. */
+async function loadBlob(name){
+  if (location.protocol !== "file:"){
+    try { const r = await fetch(name + "?t=" + Date.now(), {cache: "no-store"}); return r.ok ? await r.json() : null; }
+    catch { return null; }
+  }
+  window.__ENC = window.__ENC || {};
+  if (!window.__ENC[name]) await new Promise(res => {
+    const s = document.createElement("script"); s.src = name.replace(/\.json$/, ".js");
+    s.onload = s.onerror = () => { s.remove(); res(); }; document.head.appendChild(s);
+  });
+  return window.__ENC[name] || null;
+}
+
+let D = null;          // decrypted data, memory only
+let VIEW = store.get("dash.view", "overview");
+let Q = "";
+
+$("#peek").onclick = () => { const p = $("#p"); p.type = p.type === "password" ? "text" : "password"; };
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const btn = $("#unlockBtn"), err = $("#err");
+  btn.disabled = true; btn.textContent = "Unlocking…"; err.textContent = "";
+  try {
+    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("studio:" + $("#u").value.trim().toLowerCase())))]
+      .map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+    const blob = await loadBlob(`d-${h}.enc.json`) || await loadBlob("data.enc.json");   // 2nd: single-user file from before
+    if (!blob) throw new Error("nouser");
+    D = await decrypt(blob, $("#u").value, $("#p").value);
+    $("#p").value = "";
+    start();
+  } catch (ex) {
+    err.textContent = "Wrong username or password.";
+    const card = $(".login-card"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+  } finally { btn.disabled = false; btn.textContent = "Unlock dashboard"; }
+});
+
+function lock(){ D = null; $$(".view").forEach(v => v.innerHTML = ""); $("#app").hidden = true; $("#login").hidden = false; $("#u").focus(); }
+$("#lockBtn").onclick = lock; $("#lockBtn2").onclick = lock;
+let idle; const bump = () => { clearTimeout(idle); idle = setTimeout(() => D && lock(), 15 * 60e3); };
+["pointerdown","keydown","scroll"].forEach(ev => addEventListener(ev, bump, {passive: true}));
+
+/* theme */
+const applyTheme = t => { if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+applyTheme(store.get("dash.theme2", null));
+$("#themeBtn").onclick = () => {
+  const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark"; applyTheme(t); store.set("dash.theme2", t); };
+
+/* ================= data helpers ================= */
+const CT = k => D.content?.[k] || {items: []};
+const allItems = () => Object.values(D.content || {}).flatMap(c => c.items || []);
+const projById = id => D.projects.find(p => p.id === id) || {color: "var(--violet)", name: id};
+const chStats = c => c.stats || {};
+const live = () => D.channels.filter(c => c.status === "live");
+function maskEmail(e){ if (!e) return ""; const [u, d] = e.split("@"); return (u.slice(0, 2) + "•••" + "@" + (d || "")); }
+function secretHTML(email){
+  if (!email) return '<span class="missing">add in accounts.json</span>';
+  return `<span class="secret"><span class="mono" data-mask="${esc(maskEmail(email))}" data-full="${esc(email)}">${esc(maskEmail(email))}</span><button data-act="reveal">show</button><button data-act="copy">copy</button></span>`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest(".secret button"); if (!b) return;
+  const s = b.parentElement.querySelector("[data-full]");
+  if (b.dataset.act === "reveal"){ const on = b.textContent === "show"; s.textContent = on ? s.dataset.full : s.dataset.mask; b.textContent = on ? "hide" : "show"; }
+  else navigator.clipboard?.writeText(s.dataset.full).then(() => toast("Email copied"));
+});
+const matches = (...xs) => !Q || xs.join(" ").toLowerCase().includes(Q);
+
+/* ================= tiny charts (SVG) ================= */
+function spark(points, color = "var(--violet)", h = 56){
+  const vals = points.filter(v => typeof v === "number");
+  if (vals.length < 2) return `<div class="muted" style="font-size:.78rem">Growth line appears after 2 daily refreshes</div>`;
+  const w = 300, min = Math.min(...vals), max = Math.max(...vals), span = (max - min) || 1;
+  const xy = vals.map((v, i) => [i * w / (vals.length - 1), h - 6 - (v - min) / span * (h - 12)]);
+  const line = xy.map((p, i) => (i ? "L" : "M") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+  const id = "g" + Math.random().toString(36).slice(2, 8);
+  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:${h}px" role="img" aria-label="trend">
+    <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${color}" stop-opacity=".35"/><stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${line} L${w} ${h} L0 ${h}Z" fill="url(#${id})"/><path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function ring(value, max, color, label){
+  const r = 52, c = 2 * Math.PI * r, f = Math.min(value / max, 1);
+  return `<svg viewBox="0 0 130 130" style="width:min(150px,100%);display:block;margin:auto" role="img" aria-label="${esc(label)}">
+    <circle cx="65" cy="65" r="${r}" fill="none" stroke="var(--hair)" stroke-width="13"/>
+    <circle cx="65" cy="65" r="${r}" fill="none" stroke="${color}" stroke-width="13" stroke-linecap="round" stroke-dasharray="${c * f} ${c}" transform="rotate(-90 65 65)"/>
+    <text x="65" y="62" text-anchor="middle" font-family="Sora" font-weight="800" font-size="24" fill="var(--ink)">${value.toFixed(1)}</text>
+    <text x="65" y="82" text-anchor="middle" font-size="11" fill="var(--ink-3)">of ${max} GPU h</text></svg>`;
+}
+function donut(segs){
+  const total = segs.reduce((a, s) => a + s.v, 0) || 1, r = 46, c = 2 * Math.PI * r; let off = 0;
+  const arcs = segs.map(s => { const len = s.v / total * c; const el = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${s.c}" stroke-width="18" stroke-dasharray="${Math.max(len - 2, 0)} ${c}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`; off += len; return el; }).join("");
+  return `<svg viewBox="0 0 120 120" style="width:130px;flex:none" role="img" aria-label="Audience by platform"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--hair)" stroke-width="18"/>${arcs}</svg>`;
+}
+
+/* ================= views ================= */
+function start(){
+  $("#login").hidden = true; $("#app").hidden = false;
+  $("#ownerName").textContent = D.owner?.name || "";
+  buildNav(); show(VIEW); bump();
+}
+function buildNav(){
+  const counts = {channels: D.channels.length, content: allItems().length, accounts: D.accounts.length, plan: D.channels.filter(c => c.status === "planned").length};
+  $("#nav").innerHTML = VIEWS.filter(([k]) => k !== "plan" || counts.plan).map(([k, label]) =>
+    `<button data-v="${k}" aria-current="${k === VIEW}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${label}${counts[k] ? `<span class="count">${counts[k]}</span>` : ""}</button>`).join("");
+  $$("#nav button").forEach(b => b.onclick = () => show(b.dataset.v));
+}
+function show(v){
+  if (!$(`#nav button[data-v="${v}"]`)) v = "overview";   // e.g. Growth plan hidden when nothing is planned
+  VIEW = v; store.set("dash.view", v);
+  const run = () => {
+    $$("#nav button").forEach(b => b.setAttribute("aria-current", b.dataset.v === v));
+    $$(".view").forEach(s => s.classList.toggle("on", s.dataset.view === v));
+    const [, title, sub] = VIEWS.find(x => x[0] === v);
+    $("#viewTitle").textContent = title;
+    const stale = (Date.now() - new Date(D.generated)) / 36e5;
+    $("#viewSub").innerHTML = `${esc(sub)} · data ${esc(ago(D.generated))}` + (stale > 48 ? ` <span class="stale b-setup">stale: run publish.bat</span>` : "");
+    RENDER[v]($(`.view[data-view="${v}"]`));
+    scrollTo({top: 0, behavior: "smooth"});
+  };
+  document.startViewTransition ? document.startViewTransition(run) : run();
+}
+$("#q").addEventListener("input", e => { Q = e.target.value.trim().toLowerCase(); RENDER[VIEW]($(`.view[data-view="${VIEW}"]`)); });
+addEventListener("keydown", e => { if (e.key === "/" && D && document.activeElement.tagName !== "INPUT"){ e.preventDefault(); $("#q").focus(); } });
+
+function alerts(){
+  const out = [];
+  const now = Date.now();
+  for (const [lang, t] of Object.entries(CT("faceless").tokens || {})){
+    const left = (new Date(t.expires) - now) / 864e5;
+    if (left < 2) out.push({sev: left < 0 ? "var(--bad)" : "var(--warn)", t: `YouTube login (${lang.toUpperCase()}) ${left < 0 ? "has expired" : left < 1 ? "expires in " + Math.max(1, Math.round(left * 24)) + " h" : "expires in " + left.toFixed(1) + " days"}`,
+      d: "Run /login in the Faceless bot. Testing-mode tokens last 7 days."});
+  }
+  for (const [id, at] of Object.entries(D.yt_logins || {})){
+    const left = (new Date(at).getTime() + 7 * 864e5 - now) / 864e5, ch = D.channels.find(c => c.id === id);
+    if (left < 2) out.push({sev: left < 0 ? "var(--bad)" : "var(--warn)", t: `Analytics login for ${ch ? ch.name : id} ${left < 0 ? "has expired" : "expires in " + left.toFixed(1) + " days"}`,
+      d: `Run: py -3.13 collector\\yt_auth.py ${id}`});
+  }
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const missedY = live().filter(c => dayStatus(postLog(c), y).s === "missed");
+  if (missedY.length) out.push({sev: "var(--bad)", t: `${missedY.length} account${missedY.length > 1 ? "s" : ""} missed posting yesterday`,
+    d: missedY.map(c => `${PLAT[c.platform].label}: ${c.stats?.title || c.name}`).join(" · ")});
+  const rev = allItems().filter(i => stageOf(i.status) === "review").length;
+  if (rev) out.push({sev: "var(--pink)", t: `${rev} items waiting for your review`, d: "Approve or reject them in Telegram."});
+  const noEmail = D.accounts.filter(a => !a.email).length;
+  if (noEmail) out.push({sev: "var(--warn)", t: `${noEmail} accounts have no email recorded`, d: `Fill dashboard\\private\\${D.profile && D.profile !== "main" ? "profiles\\" + D.profile + "\\" : ""}accounts.json, then publish.`});
+  (D.open_items || []).filter(o => o.sev === "high").forEach(o => out.push({sev: "var(--bad)", t: o.t, d: "Waiting on: " + o.owner}));
+  (D.warnings || []).slice(0, 4).forEach(w => out.push({sev: "var(--ink-3)", t: "Collector: " + w.split(":")[0], d: w.split(":").slice(1).join(":")}));
+  return out;
+}
+
+/* ================= weekly posting calendar ================= */
+// Every live account is expected to post every day. A day is: done (✓), missed (✕), pending (today, nothing yet),
+// future, or "?" when the data can't tell (after the last refresh, or older than the posts the API returned).
+let WEEK = 0;                                   // 0 = this week, -1 = last week, ...
+const RECENT_LIMIT = 30;                        // posts fetched per account by the collector
+const dayKey = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function weekDays(offset = 0){
+  const t = new Date(); t.setHours(0, 0, 0, 0);
+  const mon = new Date(t); mon.setDate(t.getDate() - ((t.getDay() + 6) % 7) + offset * 7);
+  return [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return d; });
+}
+function postLog(ch){
+  const r = ch.stats?.recent;
+  if (!ch.stats || !Array.isArray(r)) return null;
+  const by = {};
+  r.forEach(p => { if (p.date){ const k = dayKey(new Date(p.date)); (by[k] ||= []).push(p); } });
+  const dates = r.filter(p => p.date).map(p => new Date(p.date));
+  const from = r.length >= RECENT_LIMIT && dates.length ? dayKey(new Date(Math.min(...dates))) : null;
+  return {by, from};
+}
+function dayStatus(log, d){
+  if (!log) return {s: "nodata"};
+  const k = dayKey(d), today = dayKey(new Date()), checked = dayKey(new Date(D.generated));
+  const posts = log.by[k] || [];
+  if (posts.length) return {s: "done", posts};
+  if (k > today) return {s: "future"};
+  if (k === today) return {s: "pending"};
+  if (k >= checked) return {s: "unchecked"};
+  if (log.from && k < log.from) return {s: "unknown"};
+  return {s: "missed"};
+}
+const DAY_UI = {
+  done:      {icon: "✓", label: "Posted"},
+  missed:    {icon: "✕", label: "Missed"},
+  pending:   {icon: "…", label: "Today: not posted yet"},
+  future:    {icon: "·", label: "Upcoming"},
+  unchecked: {icon: "?", label: "After the last refresh"},
+  unknown:   {icon: "?", label: "Older than the fetched posts"},
+  nodata:    {icon: "–", label: "No data"},
+};
+function weekSummary(ch, offset = WEEK){
+  const log = postLog(ch); if (!log) return null;
+  const st = weekDays(offset).map(d => dayStatus(log, d).s);
+  return {done: st.filter(s => s === "done").length, missed: st.filter(s => s === "missed").length, due: st.filter(s => ["done", "missed", "pending"].includes(s)).length};
+}
+function weekStrip(ch, offset = WEEK, big = false){
+  const log = postLog(ch), today = dayKey(new Date());
+  if (!log) return `<p class="muted wk-none">${ch.platform === "youtube" ? "Add the YouTube API key to see this week's posts." : "No post data yet. Run the collector."}</p>`;
+  return `<div class="wk ${big ? "wk-lg" : ""}">${weekDays(offset).map(d => {
+    const st = dayStatus(log, d), ui = DAY_UI[st.s], n = st.posts?.length || 0;
+    const tip = `${d.toLocaleDateString("en-IN", {weekday: "long", day: "numeric", month: "short"})}: ${ui.label}${n ? ` (${n})\n` + st.posts.map(p => "• " + (p.title || p.type || "post")).join("\n") : ""}`;
+    return `<div class="d ${st.s} ${dayKey(d) === today ? "is-today" : ""}" title="${esc(tip)}"><span class="lbl">${d.toLocaleDateString("en-IN", {weekday: "short"}).slice(0, 2)}</span><b>${ui.icon}${n > 1 ? `<sup>${n}</sup>` : ""}</b><span class="lbl">${d.getDate()}</span></div>`; }).join("")}</div>`;
+}
+const weekLabel = (offset = WEEK) => { const w = weekDays(offset); const f = d => d.toLocaleDateString("en-IN", {day: "numeric", month: "short"});
+  return `${offset === 0 ? "This week" : offset === -1 ? "Last week" : Math.abs(offset) + " weeks ago"} · ${f(w[0])} – ${f(w[6])}`; };
+function weekNav(rerender){
+  return `<div class="wk-nav"><button class="icon-btn" data-wk="-1" aria-label="Previous week">‹</button><b>${esc(weekLabel())}</b><button class="icon-btn" data-wk="1" aria-label="Next week" ${WEEK >= 0 ? "disabled" : ""}>›</button>
+    <span class="wk-legend"><span class="d done">✓</span>posted <span class="d missed">✕</span>missed <span class="d pending">…</span>today, not yet <span class="d unknown">?</span>can't tell</span></div>`;
+}
+function bindWeekNav(el, rerender){
+  $$("[data-wk]", el).forEach(b => b.onclick = () => { WEEK = Math.min(0, WEEK + Number(b.dataset.wk)); rerender(); });
+}
+function scheduleBoard(rows){
+  return `<div class="sched">${rows.map(c => { const sm = weekSummary(c), P = PLAT[c.platform];
+    return `<div class="sched-row" style="--acc:${P.acc}"><div class="sched-name"><span class="badge ${P.cls}">${P.label}</span><b>${esc(c.stats?.title || c.name)}</b>
+      ${sm ? `<small class="${sm.missed ? "bad" : "good"}">${sm.done}/${sm.due || 0} days posted${sm.missed ? ` · ${sm.missed} missed` : ""}</small>` : '<small class="muted">no data</small>'}</div>${weekStrip(c, WEEK, true)}</div>`; }).join("")}</div>`;
+}
+
+/* ================= analytics helpers ================= */
+const mmss = s => s == null ? "—" : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const TRAFFIC = {YT_SEARCH: "YouTube search", SUGGESTED: "Suggested videos", BROWSE: "Browse / Home", SHORTS: "Shorts feed",
+  EXT_URL: "External sites", NO_LINK_OTHER: "Direct / unknown", PLAYLIST: "Playlists", SUBSCRIBER: "Subscriptions",
+  NOTIFICATION: "Notifications", CHANNEL: "Channel page", END_SCREEN: "End screens", ANNOTATION: "Cards", YT_OTHER_PAGE: "Other YouTube",
+  HASHTAGS: "Hashtags", SOUND_PAGE: "Sound page", RELATED_VIDEO: "Related video", YT_CHANNEL: "Channel page", CAMPAIGN_CARD: "Campaign card"};
+function vbars(rows, key, color, label){
+  if (!rows?.length) return '<p class="muted">No daily data yet (YouTube reports lag 2–3 days).</p>';
+  const w = 600, h = 140, max = Math.max(...rows.map(r => r[key] || 0), 1), bw = w / rows.length;
+  return `<svg viewBox="0 0 ${w} ${h + 18}" style="width:100%;height:auto" role="img" aria-label="${esc(label)}">
+    ${[.5, 1].map(f => `<line x1="0" x2="${w}" y1="${h - f * h}" y2="${h - f * h}" stroke="var(--hair)"/><text x="2" y="${h - f * h - 3}" font-size="10" fill="var(--ink-3)">${num(max * f)}</text>`).join("")}
+    ${rows.map((r, i) => { const bh = Math.max((r[key] || 0) / max * h, 1.5);
+      return `<rect x="${i * bw + bw * .15}" y="${h - bh}" width="${bw * .7}" height="${bh}" rx="3" fill="${color}"><title>${esc(r.day || r.d)}: ${num(r[key])} ${esc(label)}</title></rect>`; }).join("")}
+    <text x="0" y="${h + 14}" font-size="10" fill="var(--ink-3)">${esc(fmtDate(rows[0].day || rows[0].d))}</text>
+    <text x="${w}" y="${h + 14}" font-size="10" fill="var(--ink-3)" text-anchor="end">${esc(fmtDate(rows.at(-1).day || rows.at(-1).d))}</text></svg>`;
+}
+function hbars(rows, labelOf, key, color){
+  if (!rows?.length) return '<p class="muted">No data yet.</p>';
+  const max = Math.max(...rows.map(r => r[key] || 0), 1);
+  return `<div class="hbars">${rows.slice(0, 8).map(r => `<div class="row"><span>${esc(labelOf(r))}</span><div class="bar"><span style="width:${(r[key] || 0) / max * 100}%;background:${color}"></span></div><b>${num(r[key])}</b></div>`).join("")}</div>`;
+}
+function connectCard(ch){
+  return `<div class="glass tile s12 connect"><h3>🔌 Connect YouTube Analytics for ${esc(ch.name)}</h3>
+    <p>Watch hours, retention, traffic sources and YPP progress need a one-time read-only Google login for this channel.
+    Enable <b>YouTube Analytics API</b> in its Google Cloud project, then run on the laptop:</p>
+    <code class="mono">py -3.13 dashboard\\collector\\yt_auth.py ${esc(ch.id)}</code>
+    <p class="muted" style="font-size:var(--step--1)">While the Google app is in "Testing" this login lasts 7 days, like the upload login. The dashboard warns you before it expires.</p></div>`;
+}
+function ytAnalytics(ch){
+  const s = chStats(ch), a = ch.analytics;
+  if (!a) return `<div class="bento">${connectCard(ch)}${s.followers != null ? `<div class="glass tile s4"><h3>Subscribers</h3><div class="mid">${num(s.followers)}</div></div><div class="glass tile s4"><h3>Views</h3><div class="mid">${num(s.views)}</div></div><div class="glass tile s4"><h3>Videos</h3><div class="mid">${num(s.posts)}</div></div>` : ""}</div>`;
+  const t = a.d28 || {}, y = a.ypp || {};
+  const subs = s.followers || 0, wh = y.watch_hours_365 || 0, sv = y.shorts_views_90;
+  const daily = a.daily || [];
+  const whPerDay = daily.reduce((x, r) => x + (r.estimatedMinutesWatched || 0), 0) / 60 / Math.max(daily.length, 1);
+  const eta = wh >= 4000 ? "reached ✓" : whPerDay > 0 ? `≈ ${Math.ceil((4000 - wh) / whPerDay)} days at the current pace` : "no watch time yet";
+  const subPerDay = daily.reduce((x, r) => x + (r.subscribersGained || 0) - (r.subscribersLost || 0), 0) / Math.max(daily.length, 1);
+  const subEta = subs >= 1000 ? "reached ✓" : subPerDay > 0 ? `≈ ${Math.ceil((1000 - subs) / subPerDay)} days at the current pace` : "not growing yet";
+  const pct = (v, m) => Math.min(v / m * 100, 100).toFixed(1);
+  const net = (t.subscribersGained || 0) - (t.subscribersLost || 0);
+  const avp = t.averageViewPercentage;
+  const retCol = v => v >= 50 ? "var(--ok)" : v >= 35 ? "var(--amber)" : "var(--bad)";
+  return `<div class="bento">
+    <div class="glass tile hero s6 r2"><h3>YouTube Partner Program</h3>
+      <div class="ypp">
+        <div class="row"><p class="top"><b>Subscribers</b><span>${num(subs)} / 1,000</span></p><div class="bar"><span style="width:${pct(subs, 1000)}%"></span></div><small>${esc(subEta)}</small></div>
+        <div class="row"><p class="top"><b>Long-form watch hours (12 months)</b><span>${num(wh)} / 4,000</span></p><div class="bar"><span style="width:${pct(wh, 4000)}%"></span></div><small>${esc(eta)}</small></div>
+        <div class="row"><p class="top"><b>…or Shorts views (90 days)</b><span>${sv == null ? "—" : num(sv)} / 1Cr</span></p><div class="bar"><span style="width:${sv == null ? 0 : pct(sv, 1e7)}%"></span></div><small>Either watch hours or Shorts views qualifies, plus 1,000 subscribers</small></div>
+      </div></div>
+    <div class="glass tile s3 accent-cyan"><h3>Views · 28 days</h3><div class="mid">${num(t.views)}</div><p class="muted">${num(t.likes)} likes · ${num(t.comments)} comments</p></div>
+    <div class="glass tile s3 accent-pink"><h3>Watch hours · 28 days</h3><div class="mid">${num((t.estimatedMinutesWatched || 0) / 60)}</div><p class="muted">${num(t.shares)} shares</p></div>
+    <div class="glass tile s3 accent-amber"><h3>Avg % viewed</h3><div class="mid" style="color:${avp == null ? "inherit" : retCol(avp)}">${avp == null ? "—" : avp.toFixed(1) + "%"}</div><p class="muted">Avg view ${mmss(t.averageViewDuration)} · aim for 40%+</p></div>
+    <div class="glass tile s3 accent-lime"><h3>Net subscribers · 28 days</h3><div class="mid">${net >= 0 ? "+" : ""}${num(net)}</div><p class="muted">${num(t.subscribersGained)} gained · ${num(t.subscribersLost)} lost</p></div>
+    <div class="glass tile s8"><h3>Daily views</h3>${vbars(daily, "views", "var(--violet)", "views")}</div>
+    <div class="glass tile s4"><h3>Where viewers come from</h3>${hbars(a.traffic, r => TRAFFIC[r.insightTrafficSourceType] || r.insightTrafficSourceType, "views", "var(--pink)")}</div>
+    <div class="glass tile s12"><h3>Top videos · last 90 days</h3><div class="table-wrap"><table><thead><tr><th>Video</th><th>Views</th><th>Watch h</th><th>Avg view</th><th>Retention</th><th>Subs</th></tr></thead><tbody>
+      ${(a.top_videos || []).map(v => `<tr><td><div class="vid"><span class="mini-thumb" style="background-image:url('${safeUrl(v.thumb)}')"></span><div><a href="${safeUrl(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a><div class="muted" style="font-size:.75rem">${esc(fmtDate(v.date))}</div></div></div></td>
+        <td><b>${num(v.views)}</b></td><td>${num(v.estimatedMinutesWatched / 60)}</td><td>${mmss(v.averageViewDuration)}</td>
+        <td><div class="ret"><i><b style="width:${Math.min(v.averageViewPercentage, 100)}%;background:${retCol(v.averageViewPercentage)}"></b></i>${v.averageViewPercentage.toFixed(0)}%</div></td><td>+${num(v.subscribersGained)}</td></tr>`).join("") || '<tr><td colspan="6" class="muted">No views in this period yet.</td></tr>'}
+    </tbody></table></div></div>
+    <div class="glass tile s6"><h3>Top countries · 28 days</h3>${hbars(a.countries, r => { try { return new Intl.DisplayNames(["en"], {type: "region"}).of(r.country); } catch { return r.country; } }, "views", "var(--cyan)")}</div>
+    <div class="glass tile s6"><h3>Devices · 28 days</h3>${hbars(a.devices, r => r.deviceType.charAt(0) + r.deviceType.slice(1).toLowerCase(), "views", "var(--amber)")}</div>
+  </div><p class="muted" style="margin-top:10px;font-size:var(--step--1)">YouTube Analytics data runs 2–3 days behind. Click-through rate and impressions are only in YouTube Studio; the API does not provide them.</p>`;
+}
+function igAnalytics(ch){
+  const s = chStats(ch), ins = s.insights_28d, posts = s.recent || [];
+  const hasPost = posts.some(p => p.reach != null);
+  const v = (x) => x == null ? '<span class="na">needs permission</span>' : num(x);
+  const avgReach = hasPost ? posts.reduce((a, p) => a + (p.reach || 0), 0) / posts.length : null;
+  return `<div class="bento">
+    ${!ins && !hasPost ? `<div class="glass tile s12 connect"><h3>🔌 Turn on Instagram insights for ${esc(ch.name)}</h3>
+      <p>Reach, views, saves, shares and watch time need the <b>instagram_manage_insights</b> permission on the Page token. Run <code class="mono" style="display:inline;padding:2px 6px">meta-setup.bat</code>, tick that permission in Graph API Explorer (keep every Page and Instagram account ticked), then publish again.</p></div>` : ""}
+    <div class="glass tile s3 accent-pink"><h3>Followers</h3><div class="mid">${num(s.followers)}</div><p class="muted">${num(s.posts)} posts</p></div>
+    <div class="glass tile s3 accent-cyan"><h3>Engagement / post</h3><div class="mid">${s.engagement_rate ?? "—"}%</div><p class="muted">likes + comments ÷ followers · healthy is 1–3%</p></div>
+    <div class="glass tile s3 accent-amber"><h3>Reach · 28 days</h3><div class="mid">${ins ? v(ins.reach) : v(null)}</div><p class="muted">${ins?.views != null ? num(ins.views) + " views" : "accounts that saw you"}</p></div>
+    <div class="glass tile s3 accent-lime"><h3>Profile visits · 28 days</h3><div class="mid">${ins ? v(ins.profile_views) : v(null)}</div><p class="muted">${ins?.accounts_engaged != null ? num(ins.accounts_engaged) + " accounts engaged" : "people who checked you out"}</p></div>
+    ${s.reach_daily?.length ? `<div class="glass tile s12"><h3>Daily reach</h3>${vbars(s.reach_daily, "v", "var(--pink)", "reach")}</div>` : ""}
+    <div class="glass tile s12"><h3>Post by post</h3><div class="table-wrap"><table><thead><tr><th>Post</th><th>Type</th><th>Likes</th><th>Comments</th><th>Reach</th><th>Views</th><th>Saves</th><th>Shares</th><th>Avg watch</th></tr></thead><tbody>
+      ${posts.map(p => `<tr><td><div class="vid"><span class="mini-thumb v" style="${p.thumb ? `background-image:url('${safeUrl(p.thumb)}')` : ""}"></span><div><a href="${safeUrl(p.url)}" target="_blank" rel="noopener">${esc(p.title || "(no caption)")}</a><div class="muted" style="font-size:.75rem">${esc(fmtDate(p.date))}</div></div></div></td>
+        <td><span class="badge b-soft">${esc((p.type || "").toLowerCase())}</span></td><td><b>${num(p.likes)}</b></td><td>${num(p.comments)}</td>
+        <td>${p.reach != null ? num(p.reach) : '<span class="na">—</span>'}</td><td>${p.views != null ? num(p.views) : '<span class="na">—</span>'}</td>
+        <td>${p.saved != null ? num(p.saved) : '<span class="na">—</span>'}</td><td>${p.shares != null ? num(p.shares) : '<span class="na">—</span>'}</td><td>${p.avg_watch_s != null ? p.avg_watch_s + " s" : '<span class="na">—</span>'}</td></tr>`).join("") || '<tr><td colspan="9" class="muted">No posts loaded.</td></tr>'}
+    </tbody></table></div>${avgReach != null ? `<p class="muted" style="margin-top:8px;font-size:var(--step--1)">Average reach ${num(avgReach)} per post.</p>` : ""}</div>
+  </div>`;
+}
+function hookTile(){
+  const rows = D.hooks || [];
+  if (!rows.length) return `<div class="glass tile s6"><h3>🎣 Maya hook leaderboard</h3><p class="muted">Appears once posted reels are matched to Instagram.</p></div>`;
+  const useReach = rows.some(r => r.reach != null);
+  const score = r => useReach ? (r.reach || 0) : (r.likes || 0) + (r.comments || 0);
+  const group = k => Object.values(rows.reduce((m, r) => { const g = r[k] || "unknown"; (m[g] ||= {g, n: 0, sum: 0}); m[g].n++; m[g].sum += score(r); return m; }, {}))
+    .map(x => ({...x, avg: x.sum / x.n})).sort((a, b) => b.avg - a.avg);
+  const metric = useReach ? "avg reach" : "avg likes + comments";
+  const list = arr => hbars(arr.map(x => ({...x, avg: Math.round(x.avg * 10) / 10})), x => `${x.g} (${x.n})`, "avg", "var(--violet)");
+  return `<div class="glass tile s6"><h3>🎣 Maya hook leaderboard</h3><p class="muted" style="font-size:var(--step--1)">${rows.length} posted reels · ranked by ${metric}. Small samples: trust it after ~20 reels.</p>
+    <b style="font-size:var(--step--1)">By hook type</b>${list(group("hook_type"))}<b style="font-size:var(--step--1)">By series</b>${list(group("series"))}</div>`;
+}
+function heatTile(){
+  const posts = [];
+  live().forEach(c => { const r = chStats(c).recent || []; if (!r.length) return;
+    const sc = p => c.platform === "youtube" ? (p.views || 0) : (p.reach ?? ((p.likes || 0) + (p.comments || 0)));
+    const avg = r.reduce((a, p) => a + sc(p), 0) / r.length || 1;
+    r.forEach(p => p.date && posts.push({t: new Date(p.date), s: sc(p) / avg})); });
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"], slots = ["0–4","4–8","8–12","12–16","16–20","20–24"];
+  const grid = days.map(() => slots.map(() => ({n: 0, s: 0})));
+  posts.forEach(p => { const c = grid[(p.t.getDay() + 6) % 7][Math.floor(p.t.getHours() / 4)]; c.n++; c.s += p.s; });
+  const max = Math.max(...grid.flat().map(c => c.n ? c.s / c.n : 0), 1);
+  return `<div class="glass tile s6"><h3>🕒 Best time to post</h3><p class="muted" style="font-size:var(--step--1)">${posts.length} recent posts, your local time. Colour = performance vs that account's average. Empty = never tried.</p>
+    <div class="heat"><div></div>${slots.map(s => `<div class="muted">${s}</div>`).join("")}
+    ${days.map((d, i) => `<div class="muted">${d}</div>${grid[i].map((c, j) => { const v = c.n ? c.s / c.n : 0;
+      return `<div class="cell" title="${d} ${slots[j]}h: ${c.n} posts, ${c.n ? v.toFixed(2) + "× average" : "no data"}" style="${c.n ? `background:color-mix(in srgb,var(--pink) ${Math.round(25 + 75 * v / max)}%,var(--violet))` : ""}">${c.n ? v.toFixed(1) + "×" : ""}</div>`; }).join("")}`).join("")}</div></div>`;
+}
+
+const RENDER = {
+overview(el){
+  const L = live();
+  const byPlat = {youtube: 0, instagram: 0, facebook: 0};
+  L.forEach(c => byPlat[c.platform] += chStats(c).followers || 0);
+  const total = Object.values(byPlat).reduce((a, b) => a + b, 0);
+  const ytLive = L.filter(c => c.platform === "youtube" && c.stats);
+  const views = ytLive.length ? ytLive.reduce((a, c) => a + (chStats(c).views || 0), 0) : null;
+  const items = allItems();
+  const posted = items.filter(i => stageOf(i.status) === "live").length;
+  const weekAgo = Date.now() - 7 * 864e5;
+  const week = items.filter(i => new Date(i.date) >= weekAgo).length;
+  // audience growth (sum of channel histories by date)
+  const byDay = {};
+  Object.values(D.history || {}).forEach(s => s.forEach(p => byDay[p.d] = (byDay[p.d] || 0) + (p.f || 0)));
+  const days = Object.keys(byDay).sort(); const series = days.map(d => byDay[d]);
+  const delta = series.length > 1 ? series.at(-1) - series[Math.max(0, series.length - 8)] : null;
+  const pc = {youtube: "var(--yt)", instagram: "var(--ig)", facebook: "var(--fb)"};
+  const recent = L.flatMap(c => (chStats(c).recent || []).map(r => ({...r, plat: c.platform, ch: c.name}))).sort((a, b) => (b.date || "").localeCompare(a.date || "")).slice(0, 14);
+  const top = L.filter(c => c.platform === "youtube").flatMap(c => (chStats(c).recent || []).map(r => ({...r, ch: c.name}))).sort((a, b) => b.views - a.views)[0];
+  const funnel = STAGES.map(s => ({...s, n: items.filter(i => stageOf(i.status) === s.k).length}));
+  const fmax = Math.max(...funnel.map(f => f.n), 1);
+  const gpuH = (CT("maya").gpu_minutes_week || 0) / 60, hasGpu = !!D.content?.maya;
+  const al = alerts();
+  const counts = {live: 0, setup: 0, planned: 0}; D.channels.forEach(c => counts[c.status] = (counts[c.status] || 0) + 1);
+  const health = D.projects.filter(p => p.status !== "archived" && D.content?.[p.id]).map(p => {
+    const last = D.content[p.id]?.last_activity; const h = last ? (Date.now() - new Date(last)) / 36e5 : 999;
+    const col = h < 6 ? "var(--ok)" : h < 48 ? "var(--warn)" : "var(--bad)";
+    return `<div><span class="pulse" style="background:${col};color:${col}"></span><b>${esc(p.name)}</b><span class="muted" style="margin-left:auto">${esc(ago(last))}</span></div>`; }).join("");
+
+  el.innerHTML = `<div class="bento">
+    <div class="glass tile hero s6 r2">
+      <h3>Total audience · ${L.length} live channels</h3>
+      <div class="big">${num(total)}</div>
+      <div>${delta !== null ? `<span class="delta">${delta >= 0 ? "▲" : "▼"} ${num(Math.abs(delta))} this week</span>` : `<span class="delta">Tracking starts today</span>`}</div>
+      <p class="muted" style="max-width:40ch">Followers and subscribers across YouTube, Instagram and Facebook.</p>
+      <div class="platbar">${Object.entries(byPlat).map(([k, v]) => v ? `<span style="flex:${v};background:var(--${k === "youtube" ? "yt" : k === "instagram" ? "ig" : "fb"})"></span>` : "").join("") || '<span style="flex:1;background:var(--hair)"></span>'}</div>
+      <div class="legend">${Object.entries(byPlat).map(([k, v]) => `<span><i style="background:var(--${k === "youtube" ? "yt" : k === "instagram" ? "ig" : "fb"})"></i>${PLAT[k].label} ${num(v)}</span>`).join("")}</div>
+    </div>
+    <div class="glass tile s3 accent-cyan"><h3><span class="dot" style="background:var(--cyan)"></span>Total views</h3><div class="mid">${num(views)}</div><p class="muted">${views === null ? "Add a YouTube API key to load" : "YouTube lifetime views"}</p></div>
+    <div class="glass tile s3 accent-pink"><h3><span class="dot" style="background:var(--pink)"></span>Published</h3><div class="mid">${posted}</div><p class="muted">${week} new items this week</p></div>
+    ${hasGpu ? `<div class="glass tile s3 accent-amber"><h3><span class="dot" style="background:var(--amber)"></span>Kaggle GPU this week</h3>${ring(gpuH, 30, gpuH > 24 ? "var(--bad)" : "var(--amber)", "GPU hours")}</div>`
+      : `<div class="glass tile s3 accent-amber"><h3><span class="dot" style="background:var(--amber)"></span>Platforms</h3><div class="mid">${new Set(L.map(c => c.platform)).size}</div><p class="muted">${[...new Set(L.map(c => PLAT[c.platform].label))].join(" · ")}</p></div>`}
+    <div class="glass tile s3 accent-lime"><h3><span class="dot" style="background:var(--lime)"></span>Channels</h3>
+      <div class="mid">${counts.live}<span class="muted" style="font-size:.45em"> live</span></div>
+      <div class="legend"><span><i style="background:var(--warn)"></i>${counts.setup || 0} in setup</span>${counts.planned ? `<span><i style="background:var(--violet)"></i>${counts.planned} planned</span>` : ""}</div></div>
+    <div class="glass tile s12" id="weekTile"><h3>📅 Posting this week</h3>${weekNav()}${scheduleBoard(L)}</div>
+
+    <div class="glass tile s5 r2"><h3>⚡ Needs attention</h3>
+      ${al.length ? al.slice(0, 6).map(a => `<div class="alert"><span class="sev" style="background:${a.sev}"></span><div><b>${esc(a.t)}</b>${esc(a.d)}</div></div>`).join("") : '<p class="muted">All clear. Nothing waiting on you.</p>'}</div>
+    <div class="glass tile s7"><h3>Content pipeline</h3><div class="funnel">${funnel.map(f => `<div class="row"><span>${f.label}</span><div class="bar"><span style="width:${f.n / fmax * 100}%;background:${f.c}"></span></div><b>${f.n}</b></div>`).join("")}</div></div>
+    <div class="glass tile s4"><h3>Bot activity</h3><div class="health">${health || '<p class="muted">No automation bots linked to this login.</p>'}</div></div>
+    <div class="glass tile s3">${top ? `<h3>🏆 Top video</h3><a class="thumb" style="flex:auto" href="${safeUrl(top.url)}" target="_blank" rel="noopener"><div class="img" style="background-image:url('${safeUrl(top.thumb)}')"></div><p>${esc(top.title)}</p><small>${num(top.views)} views · ${esc(top.ch)}</small></a>` : `<h3>🏆 Top video</h3><p class="muted">Appears once YouTube stats load.</p>`}</div>
+
+    <div class="glass tile s8"><h3>Latest posts across platforms</h3>
+      ${recent.length ? `<div class="scroller">${recent.map(r => `<a class="thumb" href="${safeUrl(r.url)}" target="_blank" rel="noopener"><div class="img ${r.plat !== "youtube" ? "v" : ""}" style="${r.thumb ? `background-image:url('${safeUrl(r.thumb)}')` : ""}"><span class="badge ${PLAT[r.plat].cls} badge">${PLAT[r.plat].label}</span></div><p>${esc(r.title || "(no caption)")}</p><small>${r.views !== undefined ? num(r.views) + " views" : num(r.likes) + " likes"} · ${esc(fmtDate(r.date))}</small></a>`).join("")}</div>` : '<p class="muted">Live posts appear here once the collector reaches the APIs.</p>'}</div>
+    <div class="glass tile s4"><h3>Audience by platform</h3><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">${donut(Object.entries(byPlat).map(([k, v]) => ({v, c: pc[k]})))}<div class="legend" style="flex-direction:column">${Object.entries(byPlat).map(([k, v]) => `<span><i style="background:${pc[k]}"></i>${PLAT[k].label}: <b>${total ? Math.round(v / total * 100) : 0}%</b></span>`).join("")}</div></div></div>
+    <div class="glass tile s12"><h3>Audience growth</h3>${spark(series, "var(--pink)", 90)}</div>
+  </div>`;
+  bindWeekNav(el, () => RENDER.overview(el));
+},
+
+analytics(el){
+  const pick = D.channels.filter(c => ["live", "setup"].includes(c.status) && c.platform !== "facebook");
+  let sel = store.get("dash.an", pick[0]?.id);
+  if (!pick.find(c => c.id === sel)) sel = pick[0]?.id;
+  const ch = pick.find(c => c.id === sel);
+  const tabs = `<div class="chips">${pick.map(c => `<button class="chip" data-a="${esc(c.id)}" aria-pressed="${c.id === sel}">${PLAT[c.platform].label} · ${esc(c.name)}</button>`).join("")}</div>`;
+  const body = !ch ? "" : ch.platform === "youtube" ? ytAnalytics(ch) : igAnalytics(ch);
+  el.innerHTML = tabs + body + `<h3 style="font-size:var(--step-2);margin:30px 0 14px">What works across all accounts</h3><div class="bento">${hookTile()}${heatTile()}</div>`;
+  $$(".chip[data-a]", el).forEach(b => b.onclick = () => { store.set("dash.an", b.dataset.a); RENDER.analytics(el); });
+},
+
+channels(el){
+  const f = store.get("dash.chf", "all");
+  const filters = [["all","All"],["youtube","YouTube"],["instagram","Instagram"],["facebook","Facebook"],["live","Live"],["setup","Setup"],["planned","Planned"],["English","English"],["Hindi","Hindi"]]
+    .filter(([k]) => k === "all" || D.channels.some(c => c.platform === k || c.status === k || c.language === k));
+  const list = D.channels.filter(c => (f === "all" || c.platform === f || c.status === f || c.language === f) && matches(c.name, c.niche, c.platform, c.language, c.login_email, c.project));
+  el.innerHTML = `<div class="chips">${filters.map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${f === k}">${l}</button>`).join("")}</div>
+  <div class="grid-cards">${list.map(c => {
+    const s = chStats(c), P = PLAT[c.platform], p = projById(c.project), h = (D.history || {})[c.id] || [];
+    const st = c.status === "planned" ? [["RPM", ({"very high":"$$$$","high":"$$$","high (for Hindi)":"$$$","medium-high":"$$½","medium":"$$","low-medium":"$½"})[c.rpm] || "—"], ["Wave", c.wave || "—"], ["Lang", c.language === "Hindi" ? "HI" : "EN"]]
+      : [[c.platform === "youtube" ? "Subs" : "Followers", num(s.followers)], [c.platform === "youtube" ? "Views" : c.platform === "instagram" ? "Eng. rate" : "Likes", c.platform === "youtube" ? num(s.views) : c.platform === "instagram" ? (s.engagement_rate !== undefined ? s.engagement_rate + "%" : "—") : num(s.likes)], ["Posts", num(s.posts)]];
+    return `<article class="glass ch" style="--acc:${P.acc}">
+      <div class="ch-head"><div class="avatar" style="${s.avatar ? `background-image:url('${safeUrl(s.avatar)}')` : ""}">${s.avatar ? "" : esc(c.name[0])}</div>
+        <div style="min-width:0"><h4>${esc(s.title || c.name)}</h4><div class="pill-list" style="margin-top:6px"><span class="badge ${P.cls}">${P.label}</span><span class="badge b-${esc(c.status)}">${esc(c.status)}</span></div></div></div>
+      <div class="stats">${st.map(([k, v]) => `<div><b>${esc(v)}</b><small>${k}</small></div>`).join("")}</div>
+      ${c.status === "live" ? `<div class="wk-head"><b>This week</b>${(sm => sm ? `<span class="${sm.missed ? "bad" : "good"}">${sm.done}/${sm.due} days posted</span>` : "")(weekSummary(c, 0))}</div>${weekStrip(c, 0)}` : ""}
+      ${c.status === "live" ? spark(h.map(x => x.f), p.color, 44) : ""}
+      <dl class="kv"><dt>Project</dt><dd><span style="color:${p.color}">●</span> ${esc(p.name)}</dd>
+        <dt>Niche</dt><dd>${esc(c.niche || "")}</dd>
+        <dt>Language</dt><dd>${esc(c.language || "")}</dd>
+        <dt>Login</dt><dd>${secretHTML(c.login_email)}</dd>
+        ${c.suggested_name ? `<dt>Name idea</dt><dd>${esc(c.suggested_name)}</dd>` : ""}
+        ${s.url ? `<dt>Link</dt><dd><a href="${safeUrl(s.url)}" target="_blank" rel="noopener">Open ↗</a></dd>` : ""}</dl>
+    </article>`; }).join("") || '<div class="empty glass">No channels match.</div>'}</div>`;
+  $$(".chip", el).forEach(b => b.onclick = () => { store.set("dash.chf", b.dataset.f); RENDER.channels(el); });
+},
+
+content(el){
+  const f = store.get("dash.cf", "all");
+  const items = allItems().filter(i => (f === "all" || i.project === f) && matches(i.title, i.topic, i.series, i.kind, i.status, i.id));
+  el.innerHTML = `<div class="chips">${[["all","All projects"], ...D.projects.filter(p => p.status !== "archived").map(p => [p.id, p.name])].map(([k, l]) => `<button class="chip" data-f="${k}" aria-pressed="${f === k}">${esc(l)}</button>`).join("")}</div>
+  <div class="kanban">${STAGES.map(s => { const col = items.filter(i => stageOf(i.status) === s.k).sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    return `<div class="glass col"><h4><span><span style="color:${s.c}">●</span> ${s.label}</span><span class="muted">${col.length}</span></h4>
+    ${col.map(i => { const p = projById(i.project); const links = Object.entries(i.links || {}).map(([k, u]) => `<a href="${safeUrl(u)}" target="_blank" rel="noopener">${esc(k)} ↗</a>`).join(" · ");
+      const yt = i.youtube_id ? `<a href="https://youtu.be/${esc(i.youtube_id)}" target="_blank" rel="noopener">YouTube ↗</a>` : "";
+      return `<div class="card" style="--acc:${p.color}"><b>${esc(i.title || i.id)}</b><div class="meta"><span class="badge b-soft">${esc(i.kind)}</span>${i.channel ? `<span class="badge b-soft">${esc(i.channel.toUpperCase())}</span>` : ""}<span>${esc(fmtDate(i.date))}</span>${i.minutes ? `<span>${i.minutes} min</span>` : ""}${i.seconds ? `<span>${esc(i.seconds)} s</span>` : ""}${i.backend ? `<span>${esc(i.backend)}</span>` : ""}</div>${links || yt ? `<div class="meta" style="margin-top:6px">${links}${yt}</div>` : ""}</div>`; }).join("") || '<p class="muted" style="font-size:.8rem">Empty</p>'}</div>`; }).join("")}</div>`;
+  $$(".chip", el).forEach(b => b.onclick = () => { store.set("dash.cf", b.dataset.f); RENDER.content(el); });
+},
+
+workflows(el){
+  el.innerHTML = `<div class="grid-cards" style="grid-template-columns:repeat(auto-fill,minmax(min(460px,100%),1fr))">${D.projects.filter(p => matches(p.name, p.tagline, p.bot, ...(p.steps || []))).map(p => {
+    const items = allItems().filter(i => i.project === p.id);
+    return `<article class="glass ch" style="--acc:${p.color}">
+      <div class="ch-head"><div class="avatar">${esc(p.name[0])}</div><div><h4>${esc(p.name)}</h4><p class="muted">${esc(p.tagline)}</p></div><span class="badge b-${p.status === "archived" ? "archived" : "live"}" style="margin-left:auto">${esc(p.status)}</span></div>
+      <div class="flow">${(p.steps || []).map(s => `<span>${esc(s)}</span>`).join("")}</div>
+      <dl class="kv"><dt>Control</dt><dd class="mono">${esc(p.bot)}</dd><dt>Secrets</dt><dd class="mono">${esc(p.env)}</dd>
+        <dt>Commands</dt><dd>${(p.commands || []).map(c => `<code class="mono">${esc(c)}</code>`).join(" ")}</dd>
+        <dt>Renders on</dt><dd>${esc((p.backends || []).join(" · "))}</dd><dt>Schedule</dt><dd>${esc(p.schedule)}</dd>
+        <dt>Output</dt><dd>${items.length} items · ${items.filter(i => stageOf(i.status) === "live").length} published</dd>
+        <dt>Last activity</dt><dd>${esc(ago(D.content[p.id]?.last_activity))}</dd><dt>Note</dt><dd>${esc(p.notes)}</dd></dl>
+    </article>`; }).join("")}</div>`;
+},
+
+accounts(el){
+  const used = id => D.channels.filter(c => c.account === id).map(c => c.name);
+  const list = D.accounts.filter(a => matches(a.service, a.email, a.used_for, a.id, a.notes));
+  el.innerHTML = `<div class="glass table-wrap"><table><thead><tr><th>Service</th><th>Email / login</th><th>Used for</th><th>Channels</th><th>2FA</th><th>Notes</th></tr></thead><tbody>
+  ${list.map(a => `<tr><td><b>${esc(a.service)}</b><div class="muted mono" style="font-size:.72rem">${esc(a.id)}</div></td><td>${secretHTML(a.email)}</td><td>${esc(a.used_for)}</td>
+    <td>${used(a.id).map(n => `<span class="badge b-soft" style="margin:2px">${esc(n)}</span>`).join("") || '<span class="muted">—</span>'}</td>
+    <td>${a.twofa === "on" ? '<span class="badge b-live">on</span>' : '<span class="badge b-setup">check</span>'}</td><td class="muted">${esc(a.notes)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="muted" style="margin-top:14px;font-size:var(--step--1)">Passwords are never stored here. Keep them in a password manager (Bitwarden is free) and turn on 2FA everywhere.</p>`;
+},
+
+plan(el){
+  const planned = D.channels.filter(c => c.status === "planned" && matches(c.name, c.niche, c.language, ...(c.pillars || [])));
+  const waves = (D.plan.waves || []);
+  const cols = {English: "var(--cyan)", Hindi: "var(--amber)"};
+  const cur = D.channels.filter(c => c.platform === "youtube" && c.project === "faceless" && c.status !== "planned").length;
+  let cum = cur;
+  const capRows = [{label: "Today", n: cur}, ...waves.map(w => ({label: "After wave " + w.n, n: (cum += D.channels.filter(c => c.wave === w.n).length)}))];
+  el.innerHTML = `<div class="bento" style="margin-bottom:26px">
+    <div class="glass tile hero s7"><h3>Expansion</h3><div class="big">+${D.channels.filter(c => c.status === "planned").length}</div><p>${(() => { const pl = D.channels.filter(c => c.status === "planned"), en = pl.filter(c => c.language === "English").length; return pl.length ? `${en} English and ${pl.length - en} other-language channels, launched in waves so quality and the "inauthentic content" policy stay safe.` : 'No planned channels yet. Add some with "status": "planned" in your studio.json.'; })()}</p></div>
+    <div class="glass tile s5"><h3>Long videos needed per week (3 per channel)</h3><div class="cap">${capRows.map(r => `<div class="row"><span>${r.label}</span><div class="bar"><span style="width:${Math.min(r.n * 3 / 35 * 100, 100)}%;background:${r.n * 3 > 15 ? "var(--bad)" : "var(--ok)"}"></span></div><b>${r.n * 3}/wk</b></div>`).join("")}</div>
+      <p class="muted" style="font-size:var(--step--1)">${esc(D.plan.capacity_note || "")}</p></div></div>
+  ${waves.map(w => { const cs = planned.filter(c => c.wave === w.n); if (!cs.length) return "";
+    return `<section class="wave"><div class="wave-head"><span class="wave-num">0${w.n}</span><h3>Wave ${w.n} · ${esc(w.when)}</h3><span class="muted">${esc(w.gate)}</span></div>
+    <div class="grid-cards">${cs.map(c => `<article class="glass ch" style="--acc:${cols[c.language]}">
+      <div class="ch-head"><div class="avatar">${esc(c.name[0])}</div><div><h4>${esc(c.name)}</h4><div class="pill-list" style="margin-top:6px"><span class="badge b-yt">YouTube</span><span class="badge b-soft">${esc(c.language)}</span><span class="badge b-planned">RPM ${esc(c.rpm)}</span></div></div></div>
+      <p><b>${esc(c.niche)}</b></p><p class="muted" style="font-size:var(--step--1)">${esc(c.why)}</p>
+      <dl class="kv"><dt>Audience</dt><dd>${esc(c.audience)}</dd><dt>Login</dt><dd>${secretHTML(c.login_email)}</dd></dl>
+      <div class="pill-list">${(c.pillars || []).map(x => `<span>${esc(x)}</span>`).join("")}</div></article>`).join("")}</div></section>`; }).join("")}`;
+},
+
+calendar(el){
+  const days = ["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+  const today = days[(new Date().getDay() + 6) % 7];
+  const slots = Object.fromEntries(days.map(d => [d, []]));
+  const fl = CT("faceless").slots || {};
+  const colors = {en: "var(--violet)", hi: "var(--amber)"};
+  for (const [lang, s] of Object.entries(fl)){
+    (s.long || []).forEach(x => { const [d, t] = x.split(" "); slots[d]?.push({t, what: s.name + " · long video", tz: s.tz, c: colors[lang]}); });
+    days.forEach(d => (s.short || []).forEach(t => slots[d].push({t, what: s.name + " · Short", tz: s.tz, c: colors[lang], small: 1})));
+  }
+  if (D.content?.maya) ["Mon","Wed","Fri"].forEach(d => slots[d].push({t: "09:00", what: "Maya · 3 new scripts", tz: "Asia/Kolkata", c: "var(--pink)"}));
+  days.forEach(d => slots[d].sort((a, b) => a.t.localeCompare(b.t)));
+  const showShorts = store.get("dash.shorts", false);
+  const accts = live().filter(c => matches(c.name, c.stats?.title, c.platform));
+  el.innerHTML = `<section class="glass tile" style="margin-bottom:28px"><h3 style="font-size:var(--step-1);color:var(--ink)">Posting schedule · every account, every day</h3>
+    ${weekNav()}${accts.length ? scheduleBoard(accts) : '<p class="muted">No live accounts.</p>'}</section>
+  <h3 style="font-size:var(--step-2);margin-bottom:14px">Planned posting slots</h3>
+  <div class="chips"><button class="chip" id="sh" aria-pressed="${showShorts}">Show Shorts slots</button></div>
+  <div class="week">${days.map(d => `<div class="glass day ${d === today ? "today" : ""}"><h4>${d}${d === today ? '<span class="badge b-planned">today</span>' : ""}</h4>
+    ${slots[d].filter(s => showShorts || !s.small).filter(s => matches(s.what)).map(s => `<div class="slot" style="--acc:${s.c}"><b>${esc(s.t)}</b>${esc(s.what)}<div class="muted" style="font-size:.7rem">${esc((s.tz || "").split("/").pop().replace("_", " "))}</div></div>`).join("") || '<p class="muted" style="font-size:.8rem">Free</p>'}</div>`).join("")}</div>`;
+  $("#sh").onclick = () => { store.set("dash.shorts", !showShorts); RENDER.calendar(el); };
+  bindWeekNav(el, () => RENDER.calendar(el));
+},
+
+ideas(el){
+  const done = store.get("dash.ideas." + (D.profile || "main"), {});
+  const areas = [...new Set(D.ideas.map(i => i.area))];
+  const ic = {high: "b-live", med: "b-setup", low: "b-soft"};
+  el.innerHTML = `<div class="bento">
+    <div class="glass tile s5"><h3>Open items</h3>${(D.open_items || []).filter(o => matches(o.t)).map(o => `<div class="alert"><span class="sev" style="background:${o.sev === "high" ? "var(--bad)" : o.sev === "med" ? "var(--warn)" : "var(--ink-3)"}"></span><div><b>${esc(o.t)}</b>Waiting on: ${esc(o.owner)}</div></div>`).join("")}</div>
+    ${areas.map(a => `<div class="glass tile ${areas.length > 3 ? "s7" : "s6"}"><h3>${esc(a)}</h3>${D.ideas.map((x, i) => [x, i]).filter(([x]) => x.area === a && matches(x.t)).map(([x, i]) =>
+      `<label class="idea"><input type="checkbox" data-i="${i}" ${done[i] ? "checked" : ""}><span>${esc(x.t)}</span><span class="badge ${ic[x.impact] || "b-soft"}" style="margin-left:auto">${esc(x.impact)}</span></label>`).join("")}</div>`).join("")}
+  </div><p class="muted" style="margin-top:12px;font-size:var(--step--1)">Ticks are saved in this browser only.</p>`;
+  $$("input[data-i]", el).forEach(cb => cb.onchange = () => { done[cb.dataset.i] = cb.checked; store.set("dash.ideas." + (D.profile || "main"), done); });
+},
+};
+</script>
+</body>
+</html>

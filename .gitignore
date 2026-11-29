@@ -1,0 +1,9 @@
+# Only these files may ever be published
+*
+!index.html
+!d-*.enc.json
+!d-*.enc.js
+!data.enc.json
+!data.enc.js
+!.nojekyll
+!.gitignore
