@@ -761,8 +761,8 @@ const chStats = c => c.stats || {};
 const live = () => D.channels.filter(c => c.status === "live");
 function maskEmail(e){ if (!e) return ""; const [u, d] = e.split("@"); return (u.slice(0, 2) + "•••" + "@" + (d || "")); }
 function secretHTML(email){
-  if (!email) return '<span class="missing">add in accounts.json</span>';
-  return `<span class="secret"><span class="mono" data-mask="${esc(maskEmail(email))}" data-full="${esc(email)}">${esc(maskEmail(email))}</span><button data-act="reveal">show</button><button data-act="copy">copy</button></span>`;
+  if (!email) return '<span class="missing">not added yet</span>';
+  return `<span class="secret"><span class="mono" data-full="${esc(email)}">${esc(email)}</span><button data-act="copy">copy</button></span>`;
 }
 document.addEventListener("click", e => {
   const b = e.target.closest(".secret button"); if (!b) return;
