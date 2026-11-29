@@ -627,10 +627,11 @@ addEventListener("keydown", e => { if (e.key === "/" && D && document.activeElem
 function alerts(){
   const out = [];
   const now = Date.now();
-  for (const [lang, t] of Object.entries(CT("faceless").tokens || {})){
+  for (const [lang, t] of [...Object.entries(CT("faceless").tokens || {}), ...Object.entries(CT("maya").tokens || {})]){
     const left = (new Date(t.expires) - now) / 864e5;
     if (left < 2) out.push({sev: left < 0 ? "var(--bad)" : "var(--warn)", t: `YouTube login (${lang.toUpperCase()}) ${left < 0 ? "has expired" : left < 1 ? "expires in " + Math.max(1, Math.round(left * 24)) + " h" : "expires in " + left.toFixed(1) + " days"}`,
-      d: "Run /login in the Faceless bot. Testing-mode tokens last 7 days."});
+      d: lang === "maya" ? "Maya's Shorts stop posting until you run: py -3.13 worker\\youtube_post.py auth (lasts 7 days in Testing mode)."
+        : "Run /login in the Faceless bot. Testing-mode tokens last 7 days."});
   }
   for (const [id, at] of Object.entries(D.yt_logins || {})){
     const left = (new Date(at).getTime() + 7 * 864e5 - now) / 864e5, ch = D.channels.find(c => c.id === id);
