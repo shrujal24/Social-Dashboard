@@ -516,6 +516,11 @@ $("#peek").onclick = () => { const p = $("#p"); p.type = p.type === "password" ?
 $("#loginForm").addEventListener("submit", async e => {
   e.preventDefault();
   const btn = $("#unlockBtn"), err = $("#err");
+  if (!window.crypto?.subtle){   // browsers only allow decryption on https:// (or localhost / a file)
+    err.textContent = location.protocol === "http:" ? "Open this page with https:// (not http://) to unlock it."
+      : "This browser can't decrypt the data. Use an up-to-date Chrome, Edge, Firefox or Safari.";
+    return;
+  }
   btn.disabled = true; btn.textContent = "Unlocking…"; err.textContent = "";
   try {
     const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("studio:" + $("#u").value.trim().toLowerCase())))]
