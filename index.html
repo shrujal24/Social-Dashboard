@@ -237,6 +237,22 @@ tbody tr:hover{background:color-mix(in srgb,var(--violet) 7%,transparent)}
 .idea{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--glass-strong);margin-bottom:8px;cursor:pointer}
 .idea input{width:20px;height:20px;accent-color:var(--violet);margin-top:2px;flex:none}
 .idea:has(input:checked) span{text-decoration:line-through;color:var(--ink-3)}
+/* account screens */
+.link{border:0;background:none;padding:0;cursor:pointer;color:var(--violet);font-weight:600;font-size:var(--step--1)}
+.link:hover{text-decoration:underline}
+.acct-links{display:flex;justify-content:center;gap:10px;margin-top:6px;color:var(--ink-3);font-size:var(--step--1)}
+.acct-links[hidden]{display:none}
+.acct .back{display:block;margin-bottom:10px}
+.acct .btn-primary{margin-top:18px}
+.acct [data-step] > .link{display:block;margin:12px auto 0}
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:14px 0 4px;counter-reset:st}
+.steps li{flex:1;counter-increment:st;font-size:.72rem;font-weight:600;color:var(--ink-3);padding-top:8px;border-top:3px solid var(--hair)}
+.steps li::before{content:counter(st) ". "}
+.steps li.on{color:var(--violet);border-top-color:var(--violet)}
+.otp{font-family:"JetBrains Mono",monospace;font-size:1.5rem!important;letter-spacing:.5em;text-align:center}
+.done-msg{text-align:center;font-size:2.4rem;margin-top:14px}.done-msg p{font-size:var(--step-0);margin-top:8px}
+.acct label small{font-weight:400}
+
 /* weekly posting calendar */
 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .wk .d,.wk-legend .d{border-radius:11px;padding:5px 2px;text-align:center;font-size:.68rem;line-height:1.2;background:var(--card);
@@ -382,15 +398,67 @@ th{background:color-mix(in srgb,var(--violet) 8%,var(--card))}
     <div class="logo"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 16l5-7 4 4.5 7-8.5"/><path d="M15 5h5v5"/></svg></div>
     <h1>Studio <span class="grad-text">Control</span></h1>
     <p class="muted">Every channel, page and pipeline in one place.</p>
-    <div class="field"><label for="u">Master username</label><input id="u" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></div>
-    <div class="field"><label for="p">Master password</label>
+    <div class="field"><label for="u">Username</label><input id="u" name="username" autocomplete="username" required autocapitalize="none" spellcheck="false"></div>
+    <div class="field"><label for="p">Password</label>
       <div class="pw-wrap"><input id="p" name="password" type="password" autocomplete="current-password" required>
         <button type="button" id="peek" aria-label="Show password"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
     </div>
     <button class="btn btn-primary" id="unlockBtn">Unlock dashboard</button>
     <div class="err" id="err" role="alert"></div>
+    <div class="acct-links" data-needs-api><button type="button" class="link" data-open="forgot">Forgot password?</button><span>·</span><button type="button" class="link" data-open="signup">Create an account</button></div>
     <div class="lock-note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex:none"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
       <span>Data is AES-256 encrypted. Your password never leaves this device; it is used to unlock the data in your browser.</span></div>
+  </form>
+
+  <!-- create account: details -> email code -> password -> waits for approval -->
+  <form class="glass login-card acct" id="signupForm" hidden autocomplete="off" novalidate>
+    <button type="button" class="link back" data-open="login">‹ Back to login</button>
+    <h1 style="font-size:var(--step-2)">Create an <span class="grad-text">account</span></h1>
+    <ol class="steps"><li data-s="1">Details</li><li data-s="2">Email code</li><li data-s="3">Password</li></ol>
+    <div data-step="1">
+      <div class="field"><label for="suName">Your name</label><input id="suName" maxlength="60" autocomplete="name"></div>
+      <div class="field"><label for="suEmail">Email <small class="muted">(required: codes and password resets go here)</small></label><input id="suEmail" type="email" autocomplete="email" inputmode="email"></div>
+      <div class="field"><label for="suUser">Choose a username</label><input id="suUser" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="letters, numbers, . _ -"></div>
+      <button type="button" class="btn btn-primary" data-go="signup1">Send code to my email</button>
+    </div>
+    <div data-step="2" hidden>
+      <p class="muted" data-msg></p>
+      <div class="field"><label for="suOtp">6-digit code</label><input id="suOtp" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+      <button type="button" class="btn btn-primary" data-go="signup2">Verify code</button>
+      <button type="button" class="link" data-go="signup1">Send a new code</button>
+    </div>
+    <div data-step="3" hidden>
+      <div class="field"><label for="suPw">Password <small class="muted">(12+ characters)</small></label><input id="suPw" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="suPw2">Repeat password</label><input id="suPw2" type="password" autocomplete="new-password"></div>
+      <button type="button" class="btn btn-primary" data-go="signup3">Create account</button>
+    </div>
+    <div data-step="4" hidden><div class="done-msg">✅<p data-msg></p></div><button type="button" class="btn btn-primary" data-open="login">Back to login</button></div>
+    <div class="err" role="alert"></div>
+  </form>
+
+  <!-- forgot password: email -> code -> new password -->
+  <form class="glass login-card acct" id="forgotForm" hidden autocomplete="off" novalidate>
+    <button type="button" class="link back" data-open="login">‹ Back to login</button>
+    <h1 style="font-size:var(--step-2)">Reset your <span class="grad-text">password</span></h1>
+    <ol class="steps"><li data-s="1">Email</li><li data-s="2">Email code</li><li data-s="3">New password</li></ol>
+    <div data-step="1">
+      <div class="field"><label for="fpEmail">Your registered email</label><input id="fpEmail" type="email" autocomplete="email" inputmode="email"></div>
+      <button type="button" class="btn btn-primary" data-go="forgot1">Send reset code</button>
+    </div>
+    <div data-step="2" hidden>
+      <p class="muted" data-msg></p>
+      <div class="field"><label for="fpOtp">6-digit code</label><input id="fpOtp" class="otp" inputmode="numeric" maxlength="6" autocomplete="one-time-code"></div>
+      <button type="button" class="btn btn-primary" data-go="forgot2">Verify code</button>
+      <button type="button" class="link" data-go="forgot1">Send a new code</button>
+    </div>
+    <div data-step="3" hidden>
+      <p class="muted">Your username is <b data-user></b>.</p>
+      <div class="field"><label for="fpPw">New password <small class="muted">(12+ characters)</small></label><input id="fpPw" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="fpPw2">Repeat new password</label><input id="fpPw2" type="password" autocomplete="new-password"></div>
+      <button type="button" class="btn btn-primary" data-go="forgot3">Save new password</button>
+    </div>
+    <div data-step="4" hidden><div class="done-msg">✅<p data-msg></p></div><button type="button" class="btn btn-primary" data-open="login">Log in</button></div>
+    <div class="err" role="alert"></div>
   </form>
 </section>
 
@@ -426,6 +494,7 @@ th{background:color-mix(in srgb,var(--violet) 8%,var(--card))}
 </div>
 <div class="toast glass" id="toast"></div>
 
+<script src="api.js"></script>
 <script>
 "use strict";
 /* ================= helpers ================= */
@@ -524,18 +593,138 @@ $("#loginForm").addEventListener("submit", async e => {
     return;
   }
   btn.disabled = true; btn.textContent = "Unlocking…"; err.textContent = "";
+  const user = $("#u").value, pass = $("#p").value;
   try {
-    const h = [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("studio:" + $("#u").value.trim().toLowerCase())))]
-      .map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
-    const blob = await loadBlob(`d-${h}.enc.json`) || await loadBlob("data.enc.json");   // 2nd: single-user file from before
-    if (!blob) throw new Error("nouser");
-    D = await decrypt(blob, $("#u").value, $("#p").value);
+    const h = await uhash(user);
+    // newest password slot comes from the account backend (it changes right after a reset); the data file has a copy
+    const acct = await api("keyslot", {u: h}, 6000).catch(() => null);
+    if (acct?.ok && acct.status === "pending") throw new Error("pending");
+    // the old single-user file is only a fallback for logins the account backend doesn't know
+    const blob = await loadBlob(`d-${h}.enc.json`) || (acct?.ok ? null : await loadBlob("data.enc.json"));
+    if (blob?.v === 2){
+      const slot = (acct?.ok && acct.slot) || blob.slot;
+      if (!slot) throw new Error("noslot");
+      D = await decryptWithKey(blob, await unwrapSlot(slot, user, pass));
+    } else if (blob){
+      D = await decrypt(blob, user, pass);
+    } else if (acct?.ok && acct.slot){
+      await unwrapSlot(acct.slot, user, pass);          // right password, data not built yet
+      throw new Error("building");
+    } else throw new Error("nouser");
     $("#p").value = "";
     start();
   } catch (ex) {
-    err.textContent = "Wrong username or password.";
-    const card = $(".login-card"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+    err.textContent = ({pending: "Your account is waiting for approval. You'll get an email when it's approved.",
+      building: "Your account is ready. Your dashboard appears after the next data refresh (usually within a few hours).",
+      noslot: "No password is set for this account yet. Use “Forgot password” to set one."})[ex.message] || "Wrong username or password.";
+    const card = $("#loginForm"); card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
   } finally { btn.disabled = false; btn.textContent = "Unlock dashboard"; }
+});
+
+/* ================= accounts: sign-up + forgot password (via the free Apps Script backend) ================= */
+const PBKDF2_ITER = 600000;
+async function uhash(username){
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("studio:" + username.trim().toLowerCase()));
+  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 24);
+}
+const b64e = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes)));
+async function kek(username, password, salt, iter, usage){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(username.trim().toLowerCase() + ":" + password), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name: "PBKDF2", hash: "SHA-256", salt, iterations: iter}, base, {name: "AES-GCM", length: 256}, false, [usage]);
+}
+async function unwrapSlot(slot, username, password){        // -> raw data key bytes (throws if the password is wrong)
+  const k = await kek(username, password, b64(slot.salt), slot.iter, "decrypt");
+  return crypto.subtle.decrypt({name: "AES-GCM", iv: b64(slot.wiv)}, k, b64(slot.wct));
+}
+async function makeSlot(username, password, dekBytes){
+  const salt = crypto.getRandomValues(new Uint8Array(16)), wiv = crypto.getRandomValues(new Uint8Array(12));
+  const k = await kek(username, password, salt, PBKDF2_ITER, "encrypt");
+  return {salt: b64e(salt), iter: PBKDF2_ITER, wiv: b64e(wiv), wct: b64e(await crypto.subtle.encrypt({name: "AES-GCM", iv: wiv}, k, dekBytes))};
+}
+async function decryptWithKey(blob, dekBytes){
+  const key = await crypto.subtle.importKey("raw", dekBytes, "AES-GCM", false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(blob.iv)}, key, b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function api(action, data = {}, timeout = 25000){
+  if (!window.DASH_API) throw new Error("noapi");
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), timeout);
+  try {   // text/plain keeps it a "simple" request (no CORS preflight), which Apps Script needs
+    const r = await fetch(window.DASH_API, {method: "POST", body: JSON.stringify({action, ...data}), headers: {"Content-Type": "text/plain;charset=utf-8"}, signal: ctl.signal});
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+if (!window.DASH_API) $$("[data-needs-api]").forEach(x => x.hidden = true);
+
+const flows = {signup: {}, forgot: {}};
+function openCard(name){
+  ["loginForm", "signupForm", "forgotForm"].forEach(id => $("#" + id).hidden = id !== name + "Form");
+  if (name !== "login") setStep($("#" + name + "Form"), 1);
+  const f = $(`#${name}Form input`); f && f.focus();
+}
+function setStep(form, n, msg){
+  $$("[data-step]", form).forEach(s => s.hidden = Number(s.dataset.step) !== n);
+  $$(".steps li", form).forEach(li => li.classList.toggle("on", Number(li.dataset.s) <= n));
+  if (msg !== undefined) $$(`[data-step="${n}"] [data-msg]`, form).forEach(m => m.textContent = msg);
+  $(".err", form).textContent = "";
+}
+async function busy(btn, fn){
+  const form = btn.closest("form"), errEl = $(".err", form), label = btn.textContent;
+  btn.disabled = true; btn.textContent = "Please wait…"; errEl.textContent = "";
+  try { await fn(); } catch (ex) {
+    errEl.textContent = ex.message === "noapi" ? "Accounts aren't set up on this dashboard yet."
+      : ex.name === "AbortError" || ex instanceof TypeError ? "Couldn't reach the server. Check your connection and try again." : ex.message;
+  } finally { btn.disabled = false; btn.textContent = label; }
+}
+const need = r => { if (!r.ok) throw new Error(r.error || "Something went wrong. Please try again."); return r; };
+const pwCheck = (a, b) => { if (a.length < 12) throw new Error("Use at least 12 characters (4 random words work well)."); if (a !== b) throw new Error("The two passwords don't match."); };
+
+document.addEventListener("click", e => {
+  const o = e.target.closest("[data-open]"); if (o){ e.preventDefault(); openCard(o.dataset.open); return; }
+  const g = e.target.closest("[data-go]"); if (!g) return;
+  e.preventDefault();
+  const S = flows.signup, F = flows.forgot, sf = $("#signupForm"), ff = $("#forgotForm");
+  busy(g, async () => ({
+    async signup1(){
+      Object.assign(S, {name: $("#suName").value.trim(), email: $("#suEmail").value.trim(), username: $("#suUser").value.trim().toLowerCase()});
+      if (!S.email) throw new Error("Email is required.");
+      const r = need(await api("signup_start", {name: S.name, email: S.email, username: S.username}));
+      setStep(sf, 2, r.message + " It expires in 10 minutes."); $("#suOtp").value = ""; $("#suOtp").focus();
+    },
+    async signup2(){
+      S.otp = $("#suOtp").value.trim();
+      if (!/^\d{6}$/.test(S.otp)) throw new Error("Enter the 6-digit code from the email.");
+      setStep(sf, 3); $("#suPw").focus();
+    },
+    async signup3(){
+      pwCheck($("#suPw").value, $("#suPw2").value);
+      const dek = crypto.getRandomValues(new Uint8Array(32));
+      const slot = await makeSlot(S.username, $("#suPw").value, dek);
+      const r = await api("signup_finish", {email: S.email, otp: S.otp, slot, dek: b64e(dek)});
+      if (!r.ok && /code/i.test(r.error || "")) { setStep(sf, 2, r.error); throw new Error(r.error); }
+      need(r); $("#suPw").value = $("#suPw2").value = "";
+      setStep(sf, 4, r.message);
+    },
+    async forgot1(){
+      F.email = $("#fpEmail").value.trim();
+      if (!F.email) throw new Error("Enter the email you registered with.");
+      const r = need(await api("forgot_start", {email: F.email}));
+      setStep(ff, 2, r.message); $("#fpOtp").value = ""; $("#fpOtp").focus();
+    },
+    async forgot2(){
+      const r = need(await api("forgot_verify", {email: F.email, otp: $("#fpOtp").value.trim()}));
+      Object.assign(F, {token: r.token, username: r.username, dek: b64(r.dek)});
+      $("[data-user]", ff).textContent = r.username; setStep(ff, 3); $("#fpPw").focus();
+    },
+    async forgot3(){
+      pwCheck($("#fpPw").value, $("#fpPw2").value);
+      const slot = await makeSlot(F.username, $("#fpPw").value, F.dek);
+      const r = need(await api("reset_finish", {token: F.token, slot}));
+      $("#fpPw").value = $("#fpPw2").value = ""; F.dek = null;
+      $("#u").value = r.username || F.username;
+      setStep(ff, 4, r.message);
+    },
+  })[g.dataset.go]());
 });
 
 function lock(){ D = null; $$(".view").forEach(v => v.innerHTML = ""); $("#app").hidden = true; $("#login").hidden = false; $("#u").focus(); }
