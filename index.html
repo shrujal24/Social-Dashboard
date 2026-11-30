@@ -1205,7 +1205,19 @@ calendar(el){
     (s.long || []).forEach(x => { const [d, t] = x.split(" "); slots[d]?.push({t, what: s.name + " · long video", tz: s.tz, c: colors[lang]}); });
     days.forEach(d => (s.short || []).forEach(t => slots[d].push({t, what: s.name + " · Short", tz: s.tz, c: colors[lang], small: 1})));
   }
-  if (D.content?.maya) ["Mon","Wed","Fri"].forEach(d => slots[d].push({t: "09:00", what: "Maya · 3 new scripts", tz: "Asia/Kolkata", c: "var(--pink)"}));
+  if (D.content?.maya){
+    // Maya autopilot: 1 reel a day at 20:00 IST; topics for Mon-Sun are picked every Sunday at 09:00 IST
+    const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - (mon.getDay() + 6) % 7);
+    const iso = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+    const byDate = Object.fromEntries((D.content.maya.schedule || []).map(x => [x.date, x]));
+    const mark = {posted: "✓ posted · ", post_failed: "⚠ ", scheduled: "ready · ", rendering: "rendering · ", voiced: "queued · ", new: "queued · ", held: "held · "};
+    days.forEach((d, i) => {
+      const day = new Date(mon); day.setDate(mon.getDate() + i);
+      const x = byDate[iso(day)];
+      slots[d].push({t: "20:00", what: x ? `Maya · ${mark[x.status] || ""}${x.topic}` : "Maya · reel (topic picked Sunday)", tz: "Asia/Kolkata", c: "var(--pink)"});
+    });
+    slots.Sun.push({t: "09:00", what: "Maya · picks next week's 7 topics", tz: "Asia/Kolkata", c: "var(--pink)"});
+  }
   days.forEach(d => slots[d].sort((a, b) => a.t.localeCompare(b.t)));
   const showShorts = store.get("dash.shorts", false);
   const accts = live().filter(c => matches(c.name, c.stats?.title, c.platform));
